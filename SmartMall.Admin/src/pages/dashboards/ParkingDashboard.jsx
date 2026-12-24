@@ -1,5 +1,8 @@
 
 import { useCallback, useEffect, useState } from 'react'
+
+import FloorsZonesManagement from '../../components/parking/FloorsZonesManagement'
+
 import api from '../../services/api'
 
 const parkingSections = [
@@ -224,32 +227,35 @@ function ParkingDashboard({ admin }) {
     </>
   )
 
-  const renderSection = () => {
-    if (activeSection === 'Overview') {
-      return renderOverview()
-    }
-
-    return (
-      <div className="parking-placeholder">
-        <span className="parking-eyebrow">PARKING MANAGEMENT</span>
-        <h1 className="dashboard-title">{activeSection}</h1>
-
-        <p className="dashboard-subtitle">
-          {sectionDescriptions[activeSection]}
-        </p>
-
-        <div className="parking-placeholder-content">
-          <div className="parking-placeholder-icon">🅿️</div>
-          <h3>{activeSection} Management</h3>
-          <p>
-            This module is not connected yet. We will implement
-            its management features and connect the relevant API
-            endpoints in the next development steps.
-          </p>
-        </div>
-      </div>
-    )
+const renderSection = () => {
+  if (activeSection === 'Overview') {
+    return renderOverview()
   }
+
+  if (activeSection === 'Floors & Zones') {
+    return <FloorsZonesManagement />
+  }
+
+  return (
+    <div className="parking-placeholder">
+      <span className="parking-eyebrow">PARKING MANAGEMENT</span>
+      <h1 className="dashboard-title">{activeSection}</h1>
+
+      <p className="dashboard-subtitle">
+        {sectionDescriptions[activeSection]}
+      </p>
+
+      <div className="parking-placeholder-content">
+        <div className="parking-placeholder-icon">🅿️</div>
+        <h3>{activeSection} Management</h3>
+        <p>
+          This module is not connected yet. We will implement
+          its management features in the next development steps.
+        </p>
+      </div>
+    </div>
+  )
+}
 
   return (
     <main className="dashboard-content parking-dashboard">
