@@ -51,3 +51,21 @@ export const createParkingSlot = (data) =>
 
 export const updateParkingSlot = (id, data) =>
     api.put(`/parking-management/slots/${id}`, data)
+
+
+
+// =====================================================
+// PARKING CAMERA MANAGEMENT
+// =====================================================
+
+export const getParkingCameras = () =>
+  api.get('/parking-management/cameras')
+
+export const createParkingCamera = (data) =>
+  api.post('/parking-management/cameras', data)
+
+export const updateParkingCamera = (id, data) =>
+  api.put(`/parking-management/cameras/${id}`, data)
+
+export const updateParkingCameraStatus = (id, data) =>
+  api.put(`/parking-management/cameras/${id}/status`, data)
