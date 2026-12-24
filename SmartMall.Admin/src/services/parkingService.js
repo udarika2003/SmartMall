@@ -69,3 +69,29 @@ export const updateParkingCamera = (id, data) =>
 
 export const updateParkingCameraStatus = (id, data) =>
   api.put(`/parking-management/cameras/${id}/status`, data)
+
+
+// ==========================================
+// VEHICLE MANAGEMENT
+// ==========================================
+
+export const getParkingVehicles = () =>
+    api.get('/parking-management/vehicles');
+
+
+// ==========================================
+// PARKING SESSION MANAGEMENT
+// ==========================================
+
+export const getParkingSessions = () =>
+    api.get('/parking-management/sessions');
+
+
+// ==========================================
+// MANUAL PARKING SESSION CHECK-OUT
+// ==========================================
+
+export const manualCheckOut = (sessionId) =>
+    api.post(
+        `/parking-management/sessions/${sessionId}/manual-check-out`
+    );

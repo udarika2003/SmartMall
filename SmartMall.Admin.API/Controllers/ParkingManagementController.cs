@@ -270,5 +270,49 @@ namespace SmartMall.Admin.API.Controllers
                 $"internal/admin/parking/cameras/{id}/status", dto);
         }
 
+
+
+        // =====================================================
+        // VEHICLE MANAGEMENT
+        // =====================================================
+
+        // GET: api/parking-management/vehicles
+        [HttpGet("vehicles")]
+        [Authorize(Policy = "Permission:parking.view")]
+        public async Task<IActionResult> GetParkingVehicles()
+        {
+            return await ForwardGet(
+                "internal/admin/parking/vehicles");
+        }
+
+        // =====================================================
+        // PARKING SESSION MANAGEMENT
+        // =====================================================
+
+        // GET: api/parking-management/sessions
+        [HttpGet("sessions")]
+        [Authorize(Policy = "Permission:parking.view")]
+        public async Task<IActionResult> GetParkingSessions()
+        {
+            return await ForwardGet(
+                "internal/admin/parking/sessions");
+        }
+
+
+        // ==========================================
+        // MANUAL PARKING SESSION CHECK-OUT
+        // ==========================================
+
+        // POST: api/parking-management/sessions/5/manual-check-out
+        [HttpPost("sessions/{sessionId:int}/manual-check-out")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> ManualCheckOut(int sessionId)
+        {
+            return await ForwardPost(
+                $"internal/admin/parking/sessions/{sessionId}/manual-check-out",
+                new { });
+        }
+
+
     }
 }
