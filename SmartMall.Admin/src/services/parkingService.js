@@ -95,3 +95,24 @@ export const manualCheckOut = (sessionId) =>
     api.post(
         `/parking-management/sessions/${sessionId}/manual-check-out`
     );
+
+
+// ===============================
+// PARKING RATES
+// ===============================
+
+// Get all parking rates
+export const getParkingRates = () =>
+  api.get('/parking-management/rates');
+
+// Create a new parking rate
+export const createParkingRate = (data) =>
+  api.post('/parking-management/rates', data);
+
+// Update an existing parking rate
+export const updateParkingRate = (id, data) =>
+  api.put(`/parking-management/rates/${id}`, data);
+
+// Activate / Deactivate a parking rate
+export const updateParkingRateStatus = (id, isActive) =>
+  api.put(`/parking-management/rates/${id}/status`, isActive);

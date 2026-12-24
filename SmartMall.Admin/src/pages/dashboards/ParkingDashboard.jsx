@@ -9,6 +9,8 @@ import ParkingCamerasManagement from '../../components/parking/ParkingCamerasMan
 
 import VehiclesSessionsManagement from '../../components/parking/VehiclesSessionsManagement'
 
+import ParkingRatesManagement from '../../components/parking/ParkingRatesManagement';
+
 import api from '../../services/api'
 
 const parkingSections = [
@@ -252,6 +254,10 @@ const renderSection = () => {
 
   if (activeSection === 'Vehicles & Sessions')
     return <VehiclesSessionsManagement />
+
+  if (activeSection === 'Parking Rates') {
+    return <ParkingRatesManagement />;
+}
 
   return (
     <div className="parking-placeholder">
