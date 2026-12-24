@@ -193,5 +193,37 @@ namespace SmartMall.Admin.API.Controllers
                     ?? "application/json"
             };
         }
+
+        // =====================================================
+        // PARKING SLOT MANAGEMENT
+        // =====================================================
+
+        // GET: api/parking-management/slots
+        [HttpGet("slots")]
+        [Authorize(Policy = "Permission:parking.view")]
+        public async Task<IActionResult> GetParkingSlots()
+        {
+            return await ForwardGet("internal/admin/parking/slots");
+        }
+
+        // POST: api/parking-management/slots
+        [HttpPost("slots")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> CreateParkingSlot(
+            [FromBody] CreateParkingSlotRequestDto dto)
+        {
+            return await ForwardPost("internal/admin/parking/slots", dto);
+        }
+
+        // PUT: api/parking-management/slots/{id}
+        [HttpPut("slots/{id:int}")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> UpdateParkingSlot(
+            int id,
+            [FromBody] UpdateParkingSlotRequestDto dto)
+        {
+            return await ForwardPut(
+                $"internal/admin/parking/slots/{id}", dto);
+        }
     }
 }

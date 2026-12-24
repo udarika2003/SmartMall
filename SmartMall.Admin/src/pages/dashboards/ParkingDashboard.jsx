@@ -3,6 +3,8 @@ import { useCallback, useEffect, useState } from 'react'
 
 import FloorsZonesManagement from '../../components/parking/FloorsZonesManagement'
 
+import ParkingSlotsManagement from '../../components/parking/ParkingSlotsManagement'
+
 import api from '../../services/api'
 
 const parkingSections = [
@@ -235,6 +237,10 @@ const renderSection = () => {
   if (activeSection === 'Floors & Zones') {
     return <FloorsZonesManagement />
   }
+
+  if (activeSection === 'Parking Slots') {
+    return <ParkingSlotsManagement />
+}
 
   return (
     <div className="parking-placeholder">
