@@ -4,6 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using SmartMall.API.Data;
 using SmartMall.API.DTOs.Parking;
 using SmartMall.API.Models;
+using SmartMall.API.Services;
 
 namespace SmartMall.API.Controllers
 {
@@ -16,10 +17,15 @@ namespace SmartMall.API.Controllers
         // Provides access to the main SmartMall database.
         private readonly AppDbContext _context;
 
-        // ASP.NET Core injects AppDbContext through dependency injection.
-        public InternalAdminParkingController(AppDbContext context)
+        // ASP.NET Core injects AppDbContext through dependency injection.Main API already injects ParkingService into ParkingController
+        private readonly ParkingService _parkingService;
+
+        public InternalAdminParkingController(
+            AppDbContext context,
+            ParkingService parkingService)
         {
             _context = context;
+            _parkingService = parkingService;
         }
 
         // =====================================================
@@ -746,6 +752,129 @@ namespace SmartMall.API.Controllers
                     : "Camera deactivated successfully."
             });
         }
+
+
+        // =====================================================
+        // VEHICLE MANAGEMENT
+        // =====================================================
+
+        // GET: internal/admin/parking/vehicles
+        [HttpGet("vehicles")]
+        public async Task<IActionResult> GetParkingVehicles()
+        {
+            var vehicles = await _context.Vehicles
+                .AsNoTracking()
+                .Select(v => new
+                {
+                    v.Id,
+                    v.LicensePlate,
+                    v.NormalizedLicensePlate,
+
+                    TotalSessions = v.ParkingSessions.Count(),
+
+                    HasActiveSession = v.ParkingSessions
+                        .Any(s => s.ExitTime == null)
+                })
+                .OrderBy(v => v.LicensePlate)
+                .ToListAsync();
+
+            return Ok(vehicles);
+        }
+
+
+        // =====================================================
+        // PARKING SESSION MANAGEMENT
+        // =====================================================
+
+        // GET: internal/admin/parking/sessions
+        [HttpGet("sessions")]
+        public async Task<IActionResult> GetParkingSessions()
+        {
+            var sessions = await _context.ParkingSessions
+                .AsNoTracking()
+                .Select(s => new
+                {
+                    s.Id,
+
+                    s.VehicleId,
+                    LicensePlate = s.Vehicle != null
+                        ? s.Vehicle.LicensePlate : "",
+
+                    s.ParkingSlotId,
+                    SlotNumber = s.ParkingSlot != null
+                        ? s.ParkingSlot.SlotNumber : "",
+
+                    s.ParkingZoneId,
+                    ZoneName = s.ParkingZone != null
+                        ? s.ParkingZone.Name : "",
+
+                    s.EntryTime,
+                    s.ExitTime,
+
+                    s.EntryCameraId,
+                    s.ExitCameraId,
+
+                    s.LastDetectedAt,
+
+                    IsActive = s.ExitTime == null
+                })
+                .OrderByDescending(s => s.EntryTime)
+                .ToListAsync();
+
+            var result = sessions.Select(s => new
+            {
+                s.Id,
+                s.VehicleId,
+                s.LicensePlate,
+                s.ParkingSlotId,
+                s.SlotNumber,
+                s.ParkingZoneId,
+                s.ZoneName,
+                s.EntryTime,
+                s.ExitTime,
+                s.EntryCameraId,
+                s.ExitCameraId,
+                s.LastDetectedAt,
+                s.IsActive,
+
+                Duration = s.ExitTime.HasValue
+                    ? (TimeSpan?)(s.ExitTime.Value - s.EntryTime)
+                    : null
+            });
+
+            return Ok(result);
+        }
+
+
+        // ==========================================
+        // MANUAL PARKING SESSION CHECK-OUT
+        // ==========================================
+
+        // POST: internal/admin/parking/sessions/5/manual-check-out
+        [HttpPost("sessions/{sessionId:int}/manual-check-out")]
+        public async Task<IActionResult> ManualCheckOut(int sessionId)
+        {
+            try
+            {
+                var session = await _parkingService.CheckOutAsync(sessionId);
+
+                return Ok(new
+                {
+                    success = true,
+                    message = "Parking session manually checked out successfully.",
+                    session
+                });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = ex.Message
+                });
+            }
+        }
+
 
     }
 }

@@ -7,6 +7,8 @@ import ParkingSlotsManagement from '../../components/parking/ParkingSlotsManagem
 
 import ParkingCamerasManagement from '../../components/parking/ParkingCamerasManagement'
 
+import VehiclesSessionsManagement from '../../components/parking/VehiclesSessionsManagement'
+
 import api from '../../services/api'
 
 const parkingSections = [
@@ -247,6 +249,9 @@ const renderSection = () => {
   if (activeSection === 'ANPR Cameras') {
   return <ParkingCamerasManagement />
   }
+
+  if (activeSection === 'Vehicles & Sessions')
+    return <VehiclesSessionsManagement />
 
   return (
     <div className="parking-placeholder">

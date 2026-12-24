@@ -1,0 +1,342 @@
+
+.vehicles-sessions-page {
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+    color: #1f2937;
+}
+
+.vs-page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 24px;
+}
+
+.vs-page-header h2 {
+    margin: 0 0 6px;
+    font-size: 24px;
+}
+
+.vs-page-header p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+.vs-refresh-btn,
+.vs-checkout-btn {
+    border: none;
+    border-radius: 7px;
+    padding: 10px 15px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.vs-refresh-btn {
+    background: #e8efff;
+    color: #3157a4;
+}
+
+.vs-refresh-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.vs-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.vs-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+}
+
+.vs-summary-icon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eff4ff;
+    border-radius: 10px;
+    font-size: 23px;
+}
+
+.vs-summary-card h3 {
+    margin: 0 0 5px;
+    font-size: 24px;
+}
+
+.vs-summary-card p {
+    margin: 0;
+    color: #6b7280;
+    font-size: 13px;
+}
+
+.vs-tabs {
+    display: flex;
+    gap: 25px;
+    border-bottom: 1px solid #e5e7eb;
+    margin-bottom: 20px;
+}
+
+.vs-tabs button {
+    padding: 12px 5px;
+    border: none;
+    border-bottom: 3px solid transparent;
+    background: transparent;
+    color: #6b7280;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.vs-tabs button.active {
+    color: #3157a4;
+    border-bottom-color: #3157a4;
+}
+
+.vs-toolbar {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.vs-toolbar input,
+.vs-toolbar select {
+    padding: 11px 13px;
+    border: 1px solid #d1d5db;
+    border-radius: 7px;
+    background: #fff;
+    font-size: 14px;
+    outline: none;
+}
+
+.vs-toolbar input {
+    width: 100%;
+    max-width: 380px;
+}
+
+.vs-toolbar input:focus,
+.vs-toolbar select:focus {
+    border-color: #3157a4;
+}
+
+.vs-table-section {
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 10px;
+    padding: 20px;
+}
+
+.vs-table-section h3 {
+    margin: 0 0 18px;
+    font-size: 17px;
+}
+
+.vs-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.vs-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.vs-table th {
+    padding: 13px 12px;
+    background: #f8fafc;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.vs-table td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #edf0f3;
+    font-size: 13px;
+}
+
+.vs-table tbody tr:hover {
+    background: #fafcff;
+}
+
+.vs-status {
+    display: inline-block;
+    padding: 5px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.vs-status.active {
+    background: #dcfce7;
+    color: #15803d;
+}
+
+.vs-status.completed {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.vs-checkout-btn {
+    background: #fff1e8;
+    color: #c45a20;
+    font-size: 12px;
+}
+
+.vs-checkout-btn:hover {
+    background: #ffe2d0;
+}
+
+.vs-empty {
+    padding: 35px !important;
+    text-align: center;
+    color: #9ca3af;
+}
+
+.vs-no-action {
+    color: #9ca3af;
+}
+
+.vs-success-message,
+.vs-error-message {
+    padding: 12px 15px;
+    margin-bottom: 16px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+
+.vs-success-message {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.vs-error-message {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.vs-loading {
+    padding: 50px;
+    text-align: center;
+    color: #64748b;
+}
+
+.vs-modal-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, 0.55);
+}
+
+.vs-confirm-modal {
+    width: 100%;
+    max-width: 440px;
+    padding: 25px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
+}
+
+.vs-confirm-modal h3 {
+    margin: 0 0 12px;
+    font-size: 19px;
+}
+
+.vs-confirm-modal p {
+    color: #64748b;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.vs-confirm-details {
+    padding: 12px 15px;
+    margin: 15px 0;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.vs-confirm-details p {
+    margin: 7px 0;
+    color: #374151;
+}
+
+.vs-warning-text {
+    color: #b45309 !important;
+}
+
+.vs-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.vs-modal-actions button {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.vs-cancel-btn {
+    background: #f1f5f9;
+    color: #475569;
+}
+
+.vs-confirm-btn {
+    background: #3157a4;
+    color: #fff;
+}
+
+.vs-modal-actions button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+@media (max-width: 768px) {
+    .vehicles-sessions-page {
+        padding: 12px;
+    }
+
+    .vs-page-header {
+        align-items: flex-start;
+    }
+
+    .vs-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .vs-toolbar {
+        flex-direction: column;
+    }
+
+    .vs-toolbar input {
+        max-width: none;
+        box-sizing: border-box;
+    }
+
+    .vs-table-section {
+        padding: 12px;
+    }
+}
