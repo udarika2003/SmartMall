@@ -875,6 +875,171 @@ namespace SmartMall.API.Controllers
             }
         }
 
+        // GET: internal/admin/parking/rates
+        [HttpGet("rates")]
+        public async Task<IActionResult> GetParkingRates()
+        {
+            var rates = await _context.ParkingRates
+                .AsNoTracking()
+                .OrderBy(r => r.RateName)
+                .Select(r => new
+                {
+                    r.Id,
+                    r.RateName,
+                    r.HourlyRate,
+                    r.EffectiveFrom,
+                    r.EffectiveTo,
+                    r.IsActive
+                })
+                .ToListAsync();
+
+            return Ok(rates);
+        }
+
+        // POST: internal/admin/parking/rates
+        [HttpPost("rates")]
+        public async Task<IActionResult> CreateParkingRate(
+            [FromBody] ParkingRateDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.RateName))
+                return BadRequest(new { message = "Rate name is required." });
+
+            if (dto.HourlyRate <= 0)
+                return BadRequest(new { message = "Hourly rate must be greater than zero." });
+
+            if (dto.EffectiveTo.HasValue &&
+                dto.EffectiveTo.Value < dto.EffectiveFrom)
+            {
+                return BadRequest(new
+                {
+                    message = "Effective To cannot be earlier than Effective From."
+                });
+            }
+
+            var rateName = dto.RateName.Trim();
+
+            var duplicateExists = await _context.ParkingRates
+                .AnyAsync(r =>
+                    r.RateName.ToLower() == rateName.ToLower() &&
+                    r.IsActive &&
+                    dto.EffectiveFrom <= (r.EffectiveTo ?? DateTime.MaxValue) &&
+                    (!dto.EffectiveTo.HasValue ||
+                     r.EffectiveTo == null ||
+                     r.EffectiveTo.Value >= dto.EffectiveFrom));
+
+            if (duplicateExists)
+                return Conflict(new
+                {
+                    message = "An active rate with this name already overlaps the selected period."
+                });
+
+            var rate = new ParkingRate
+            {
+                RateName = rateName,
+                HourlyRate = dto.HourlyRate,
+                EffectiveFrom = dto.EffectiveFrom,
+                EffectiveTo = dto.EffectiveTo,
+                IsActive = dto.IsActive
+            };
+
+            _context.ParkingRates.Add(rate);
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking rate created successfully.",
+                id = rate.Id
+            });
+        }
+
+        // PUT: internal/admin/parking/rates/5
+        [HttpPut("rates/{id:long}")]
+        public async Task<IActionResult> UpdateParkingRate(
+            long id,
+            [FromBody] ParkingRateDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.RateName))
+                return BadRequest(new { message = "Rate name is required." });
+
+            if (dto.HourlyRate <= 0)
+                return BadRequest(new { message = "Hourly rate must be greater than zero." });
+
+            if (dto.EffectiveTo.HasValue &&
+                dto.EffectiveTo.Value < dto.EffectiveFrom)
+            {
+                return BadRequest(new
+                {
+                    message = "Effective To cannot be earlier than Effective From."
+                });
+            }
+
+            var rate = await _context.ParkingRates
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (rate == null)
+                return NotFound(new { message = "Parking rate not found." });
+
+            var rateName = dto.RateName.Trim();
+
+            var duplicateExists = await _context.ParkingRates
+                .AnyAsync(r =>
+                    r.Id != id &&
+                    r.RateName.ToLower() == rateName.ToLower() &&
+                    r.IsActive &&
+                    dto.EffectiveFrom <= (r.EffectiveTo ?? DateTime.MaxValue) &&
+                    (!dto.EffectiveTo.HasValue ||
+                     r.EffectiveTo == null ||
+                     r.EffectiveTo.Value >= dto.EffectiveFrom));
+
+            if (duplicateExists)
+                return Conflict(new
+                {
+                    message = "An active rate with this name already overlaps the selected period."
+                });
+
+            rate.RateName = rateName;
+            rate.HourlyRate = dto.HourlyRate;
+            rate.EffectiveFrom = dto.EffectiveFrom;
+            rate.EffectiveTo = dto.EffectiveTo;
+            rate.IsActive = dto.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking rate updated successfully."
+            });
+        }
+
+
+        // PUT: internal/admin/parking/rates/5/status
+        [HttpPut("rates/{id:long}/status")]
+        public async Task<IActionResult> UpdateParkingRateStatus(
+            long id,
+            [FromBody] bool isActive)
+        {
+            var rate = await _context.ParkingRates
+                .FirstOrDefaultAsync(r => r.Id == id);
+
+            if (rate == null)
+                return NotFound(new { message = "Parking rate not found." });
+
+            rate.IsActive = isActive;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = isActive
+                    ? "Parking rate activated successfully."
+                    : "Parking rate deactivated successfully."
+            });
+        }
+
 
     }
 }

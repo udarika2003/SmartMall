@@ -1,0 +1,323 @@
+
+.parking-rates-page {
+  width: 100%;
+  padding: 24px;
+  box-sizing: border-box;
+  color: #1e293b;
+}
+
+/* Header */
+.parking-rates-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.parking-rates-header h1 {
+  margin: 0 0 6px;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.parking-rates-header p,
+.rate-table-header p {
+  margin: 0;
+  color: #64748b;
+  font-size: 14px;
+}
+
+.rate-add-btn,
+.rate-save-btn {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 11px 18px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rate-add-btn:hover,
+.rate-save-btn:hover {
+  background: #1d4ed8;
+}
+
+/* Summary */
+.rate-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.rate-summary-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px;
+}
+
+.rate-summary-card span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+.rate-summary-card h2 {
+  margin: 12px 0 0;
+  font-size: 28px;
+  color: #0f172a;
+}
+
+/* Error */
+.rate-error {
+  padding: 12px 15px;
+  margin-bottom: 18px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 14px;
+}
+
+/* Form */
+.rate-form-card,
+.rate-table-card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 22px;
+  margin-bottom: 24px;
+}
+
+.rate-form-header,
+.rate-table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.rate-form-header h2,
+.rate-table-header h2 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  color: #0f172a;
+}
+
+.rate-close-btn {
+  border: none;
+  background: transparent;
+  color: #64748b;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+.rate-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.rate-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.rate-field label {
+  font-size: 14px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.rate-field input,
+.rate-search {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 11px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  outline: none;
+  font-size: 14px;
+  background: white;
+}
+
+.rate-field input:focus,
+.rate-search:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.12);
+}
+
+.rate-field small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.rate-active-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 20px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.rate-active-checkbox input {
+  width: 16px;
+  height: 16px;
+}
+
+.rate-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.rate-cancel-btn {
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  padding: 10px 18px;
+  cursor: pointer;
+}
+
+.rate-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Table */
+.rate-table-header {
+  flex-wrap: wrap;
+}
+
+.rate-search {
+  max-width: 260px;
+}
+
+.rate-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.rate-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+}
+
+.rate-table th,
+.rate-table td {
+  padding: 15px 12px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.rate-table th {
+  background: #f8fafc;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.rate-table td {
+  color: #334155;
+}
+
+.rate-name {
+  font-weight: 600;
+  color: #0f172a !important;
+}
+
+.rate-status {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.rate-status.active {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.rate-status.inactive {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.rate-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.rate-edit-btn,
+.rate-activate-btn,
+.rate-deactivate-btn {
+  border: none;
+  border-radius: 5px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rate-edit-btn {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.rate-activate-btn {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.rate-deactivate-btn {
+  background: #fff7ed;
+  color: #c2410c;
+}
+
+.rate-message {
+  padding: 35px 15px;
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .parking-rates-page {
+    padding: 15px;
+  }
+
+  .parking-rates-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .rate-summary-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .rate-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .rate-table-header {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .rate-search {
+    max-width: none;
+  }
+}

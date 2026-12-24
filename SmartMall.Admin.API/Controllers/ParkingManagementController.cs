@@ -314,5 +314,51 @@ namespace SmartMall.Admin.API.Controllers
         }
 
 
+        // =====================================================
+        // PARKING RATE MANAGEMENT
+        // =====================================================
+
+        // GET: api/parking-management/rates
+        [HttpGet("rates")]
+        [Authorize(Policy = "Permission:parking.view")]
+        public async Task<IActionResult> GetParkingRates()
+        {
+            return await ForwardGet(
+                "internal/admin/parking/rates");
+        }
+
+        // POST: api/parking-management/rates
+        [HttpPost("rates")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> CreateParkingRate(
+            [FromBody] ParkingRateRequestDto dto)
+        {
+            return await ForwardPost(
+                "internal/admin/parking/rates", dto);
+        }
+
+        // PUT: api/parking-management/rates/5
+        [HttpPut("rates/{id:long}")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> UpdateParkingRate(
+            long id,
+            [FromBody] ParkingRateRequestDto dto)
+        {
+            return await ForwardPut(
+                $"internal/admin/parking/rates/{id}", dto);
+        }
+
+        // PUT: api/parking-management/rates/5/status
+        [HttpPut("rates/{id:long}/status")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> UpdateParkingRateStatus(
+            long id,
+            [FromBody] bool isActive)
+        {
+            return await ForwardPut(
+                $"internal/admin/parking/rates/{id}/status",
+                isActive);
+        }
+
     }
 }
