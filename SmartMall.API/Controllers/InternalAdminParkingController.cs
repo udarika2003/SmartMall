@@ -1,0 +1,357 @@
+﻿
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using SmartMall.API.Data;
+using SmartMall.API.DTOs.Parking;
+using SmartMall.API.Models;
+
+namespace SmartMall.API.Controllers
+{
+    // This controller handles internal parking management
+    // requests received from the Admin API.
+    [ApiController]
+    [Route("internal/admin/parking")]
+    public class InternalAdminParkingController : ControllerBase
+    {
+        // Provides access to the main SmartMall database.
+        private readonly AppDbContext _context;
+
+        // ASP.NET Core injects AppDbContext through dependency injection.
+        public InternalAdminParkingController(AppDbContext context)
+        {
+            _context = context;
+        }
+
+        // =====================================================
+        // MALL FLOORS - LOOKUP DATA FOR THE ADMIN FORM
+        // =====================================================
+
+        // GET: internal/admin/parking/mall-floors
+        // Returns existing mall floors so the admin can select one
+        // when creating or editing a parking floor.
+        [HttpGet("mall-floors")]
+        public async Task<IActionResult> GetMallFloors()
+        {
+            var floors = await _context.Floors
+                .AsNoTracking()
+                .OrderBy(f => f.Level)
+                .Select(f => new
+                {
+                    f.Id,
+                    f.Name,
+                    f.Level
+                })
+                .ToListAsync();
+
+            return Ok(floors);
+        }
+
+
+        // =====================================================
+        // PARKING FLOOR MANAGEMENT
+        // =====================================================
+
+        // GET: internal/admin/parking/floors
+        // Returns all parking floors with their zone and slot counts.
+        [HttpGet("floors")]
+        public async Task<IActionResult> GetParkingFloors()
+        {
+            var floors = await _context.ParkingFloors
+                .AsNoTracking()
+                .Select(f => new
+                {
+                    f.Id,
+                    f.Name,
+                    f.FloorId,
+
+                    // Get the related mall floor name.
+                    MallFloorName = f.Floor != null
+                        ? f.Floor.Name
+                        : "",
+
+                    // Count zones belonging to this parking floor.
+                    TotalZones = f.ParkingZones.Count(),
+
+                    // Count all parking slots inside those zones.
+                    TotalSlots = f.ParkingZones
+                        .SelectMany(z => z.ParkingSlots)
+                        .Count()
+                })
+                .ToListAsync();
+
+            return Ok(floors);
+        }
+
+
+        // POST: internal/admin/parking/floors
+        // Creates a new parking floor.
+        [HttpPost("floors")]
+        public async Task<IActionResult> CreateParkingFloor(
+            [FromBody] CreateParkingFloorDto dto)
+        {
+            // Validate the parking floor name.
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                return BadRequest(new
+                {
+                    message = "Parking floor name is required."
+                });
+            }
+
+            // Validate the selected mall floor ID.
+            if (dto.FloorId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Please select a valid mall floor."
+                });
+            }
+
+            // Check whether the selected mall floor exists.
+            var mallFloorExists = await _context.Floors
+                .AnyAsync(f => f.Id == dto.FloorId);
+
+            if (!mallFloorExists)
+            {
+                return BadRequest(new
+                {
+                    message = "The selected mall floor does not exist."
+                });
+            }
+
+            // Convert the request DTO into a database entity.
+            var parkingFloor = new ParkingFloor
+            {
+                Name = dto.Name.Trim(),
+                FloorId = dto.FloorId
+            };
+
+            // Add the new entity to the database context.
+            _context.ParkingFloors.Add(parkingFloor);
+
+            // Save the new parking floor in the database.
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking floor created successfully.",
+                id = parkingFloor.Id
+            });
+        }
+
+
+        // PUT: internal/admin/parking/floors/5
+        // Updates an existing parking floor.
+        [HttpPut("floors/{id:int}")]
+        public async Task<IActionResult> UpdateParkingFloor(
+            int id,
+            [FromBody] UpdateParkingFloorDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                return BadRequest(new
+                {
+                    message = "Parking floor name is required."
+                });
+            }
+
+            if (dto.FloorId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Please select a valid mall floor."
+                });
+            }
+
+            // Find the parking floor using its primary key.
+            var parkingFloor = await _context.ParkingFloors
+                .FirstOrDefaultAsync(f => f.Id == id);
+
+            if (parkingFloor == null)
+            {
+                return NotFound(new
+                {
+                    message = "Parking floor not found."
+                });
+            }
+
+            // Confirm that the selected mall floor exists.
+            var mallFloorExists = await _context.Floors
+                .AnyAsync(f => f.Id == dto.FloorId);
+
+            if (!mallFloorExists)
+            {
+                return BadRequest(new
+                {
+                    message = "The selected mall floor does not exist."
+                });
+            }
+
+            // Update the existing entity properties.
+            parkingFloor.Name = dto.Name.Trim();
+            parkingFloor.FloorId = dto.FloorId;
+
+            // Save changes to the database.
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking floor updated successfully."
+            });
+        }
+
+
+        // =====================================================
+        // PARKING ZONE MANAGEMENT
+        // =====================================================
+
+        // GET: internal/admin/parking/zones
+        // Returns zones with their parent floor and related counts.
+        [HttpGet("zones")]
+        public async Task<IActionResult> GetParkingZones()
+        {
+            var zones = await _context.ParkingZones
+                .AsNoTracking()
+                .Select(z => new
+                {
+                    z.Id,
+                    z.Name,
+                    z.ParkingFloorId,
+
+                    // Get the name of the parent parking floor.
+                    ParkingFloorName = z.ParkingFloor != null
+                        ? z.ParkingFloor.Name
+                        : "",
+
+                    // Count parking slots inside this zone.
+                    TotalSlots = z.ParkingSlots.Count(),
+
+                    // Count cameras assigned to this zone.
+                    TotalCameras = z.ParkingCameras.Count()
+                })
+                .ToListAsync();
+
+            return Ok(zones);
+        }
+
+
+        // POST: internal/admin/parking/zones
+        // Creates a new parking zone under an existing parking floor.
+        [HttpPost("zones")]
+        public async Task<IActionResult> CreateParkingZone(
+            [FromBody] CreateParkingZoneDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                return BadRequest(new
+                {
+                    message = "Parking zone name is required."
+                });
+            }
+
+            if (dto.ParkingFloorId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Please select a valid parking floor."
+                });
+            }
+
+            // Check whether the selected parking floor exists.
+            var parkingFloorExists = await _context.ParkingFloors
+                .AnyAsync(f => f.Id == dto.ParkingFloorId);
+
+            if (!parkingFloorExists)
+            {
+                return BadRequest(new
+                {
+                    message = "The selected parking floor does not exist."
+                });
+            }
+
+            // Create a new parking zone entity.
+            var parkingZone = new ParkingZone
+            {
+                Name = dto.Name.Trim(),
+                ParkingFloorId = dto.ParkingFloorId
+            };
+
+            // Add the new zone to the database context.
+            _context.ParkingZones.Add(parkingZone);
+
+            // Save the new zone in the database.
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking zone created successfully.",
+                id = parkingZone.Id
+            });
+        }
+
+
+        // PUT: internal/admin/parking/zones/5
+        // Updates an existing parking zone.
+        [HttpPut("zones/{id:int}")]
+        public async Task<IActionResult> UpdateParkingZone(
+            int id,
+            [FromBody] UpdateParkingZoneDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.Name))
+            {
+                return BadRequest(new
+                {
+                    message = "Parking zone name is required."
+                });
+            }
+
+            if (dto.ParkingFloorId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Please select a valid parking floor."
+                });
+            }
+
+            // Find the existing parking zone.
+            var parkingZone = await _context.ParkingZones
+                .FirstOrDefaultAsync(z => z.Id == id);
+
+            if (parkingZone == null)
+            {
+                return NotFound(new
+                {
+                    message = "Parking zone not found."
+                });
+            }
+
+            // Verify the new parent parking floor exists.
+            var parkingFloorExists = await _context.ParkingFloors
+                .AnyAsync(f => f.Id == dto.ParkingFloorId);
+
+            if (!parkingFloorExists)
+            {
+                return BadRequest(new
+                {
+                    message = "The selected parking floor does not exist."
+                });
+            }
+
+            // Update the zone details.
+            parkingZone.Name = dto.Name.Trim();
+            parkingZone.ParkingFloorId = dto.ParkingFloorId;
+
+            // Save the updated zone.
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking zone updated successfully."
+            });
+        }
+    }
+}
