@@ -564,5 +564,188 @@ namespace SmartMall.API.Controllers
                 message = "Parking slot updated successfully."
             });
         }
+
+
+        // =====================================================
+        // PARKING CAMERA MANAGEMENT
+        // =====================================================
+
+        // GET: internal/admin/parking/cameras
+        [HttpGet("cameras")]
+        public async Task<IActionResult> GetParkingCameras()
+        {
+            var cameras = await _context.ParkingCameras
+                .AsNoTracking()
+                .Select(c => new
+                {
+                    c.Id,
+                    c.CameraCode,
+                    c.CameraName,
+                    c.ParkingZoneId,
+
+                    ZoneName = c.ParkingZone != null
+                        ? c.ParkingZone.Name : "",
+
+                    ParkingFloorName = c.ParkingZone != null &&
+                                       c.ParkingZone.ParkingFloor != null
+                        ? c.ParkingZone.ParkingFloor.Name : "",
+
+                    CameraRole = (int)c.CameraRole,
+                    CameraRoleName = c.CameraRole.ToString(),
+                    c.SourceType,
+                    c.SourceReference,
+                    c.IsActive,
+                    c.LastSeenAt
+                })
+                .OrderBy(c => c.CameraCode)
+                .ToListAsync();
+
+            return Ok(cameras);
+        }
+
+        // POST: internal/admin/parking/cameras
+        [HttpPost("cameras")]
+        public async Task<IActionResult> CreateParkingCamera(
+            [FromBody] CreateParkingCameraDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.CameraCode))
+                return BadRequest(new { message = "Camera code is required." });
+
+            if (string.IsNullOrWhiteSpace(dto.CameraName))
+                return BadRequest(new { message = "Camera name is required." });
+
+            if (dto.ParkingZoneId <= 0)
+                return BadRequest(new { message = "Please select a valid parking zone." });
+
+            if (!Enum.IsDefined(typeof(ParkingCameraRole), dto.CameraRole))
+                return BadRequest(new { message = "Invalid camera role." });
+
+            var sourceType = dto.SourceType.Trim().ToUpperInvariant();
+
+            if (sourceType != "USB" && sourceType != "IP" && sourceType != "RTSP")
+                return BadRequest(new { message = "Source type must be USB, IP or RTSP." });
+
+            var zoneExists = await _context.ParkingZones
+                .AnyAsync(z => z.Id == dto.ParkingZoneId);
+
+            if (!zoneExists)
+                return BadRequest(new { message = "Selected parking zone does not exist." });
+
+            var cameraCode = dto.CameraCode.Trim();
+
+            var duplicateExists = await _context.ParkingCameras
+                .AnyAsync(c => c.CameraCode.ToLower() == cameraCode.ToLower());
+
+            if (duplicateExists)
+                return Conflict(new { message = "Camera code already exists." });
+
+            var camera = new ParkingCamera
+            {
+                CameraCode = cameraCode,
+                CameraName = dto.CameraName.Trim(),
+                ParkingZoneId = dto.ParkingZoneId,
+                CameraRole = dto.CameraRole,
+                SourceType = sourceType,
+                SourceReference = dto.SourceReference?.Trim(),
+                IsActive = true
+            };
+
+            _context.ParkingCameras.Add(camera);
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking camera created successfully.",
+                id = camera.Id
+            });
+        }
+
+        // PUT: internal/admin/parking/cameras/{id}
+        [HttpPut("cameras/{id:int}")]
+        public async Task<IActionResult> UpdateParkingCamera(
+            int id,
+            [FromBody] UpdateParkingCameraDto dto)
+        {
+            if (string.IsNullOrWhiteSpace(dto.CameraCode))
+                return BadRequest(new { message = "Camera code is required." });
+
+            if (string.IsNullOrWhiteSpace(dto.CameraName))
+                return BadRequest(new { message = "Camera name is required." });
+
+            if (dto.ParkingZoneId <= 0)
+                return BadRequest(new { message = "Please select a valid parking zone." });
+
+            if (!Enum.IsDefined(typeof(ParkingCameraRole), dto.CameraRole))
+                return BadRequest(new { message = "Invalid camera role." });
+
+            var sourceType = dto.SourceType.Trim().ToUpperInvariant();
+
+            if (sourceType != "USB" && sourceType != "IP" && sourceType != "RTSP")
+                return BadRequest(new { message = "Source type must be USB, IP or RTSP." });
+
+            var camera = await _context.ParkingCameras
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (camera == null)
+                return NotFound(new { message = "Parking camera not found." });
+
+            var zoneExists = await _context.ParkingZones
+                .AnyAsync(z => z.Id == dto.ParkingZoneId);
+
+            if (!zoneExists)
+                return BadRequest(new { message = "Selected parking zone does not exist." });
+
+            var cameraCode = dto.CameraCode.Trim();
+
+            var duplicateExists = await _context.ParkingCameras
+                .AnyAsync(c =>
+                    c.Id != id &&
+                    c.CameraCode.ToLower() == cameraCode.ToLower());
+
+            if (duplicateExists)
+                return Conflict(new { message = "Camera code already exists." });
+
+            camera.CameraCode = cameraCode;
+            camera.CameraName = dto.CameraName.Trim();
+            camera.ParkingZoneId = dto.ParkingZoneId;
+            camera.CameraRole = dto.CameraRole;
+            camera.SourceType = sourceType;
+            camera.SourceReference = dto.SourceReference?.Trim();
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking camera updated successfully."
+            });
+        }
+
+        // PUT: internal/admin/parking/cameras/{id}/status
+        [HttpPut("cameras/{id:int}/status")]
+        public async Task<IActionResult> UpdateParkingCameraStatus(
+            int id,
+            [FromBody] UpdateParkingCameraStatusDto dto)
+        {
+            var camera = await _context.ParkingCameras
+                .FirstOrDefaultAsync(c => c.Id == id);
+
+            if (camera == null)
+                return NotFound(new { message = "Parking camera not found." });
+
+            camera.IsActive = dto.IsActive;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = dto.IsActive
+                    ? "Camera activated successfully."
+                    : "Camera deactivated successfully."
+            });
+        }
+
     }
 }

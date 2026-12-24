@@ -225,5 +225,50 @@ namespace SmartMall.Admin.API.Controllers
             return await ForwardPut(
                 $"internal/admin/parking/slots/{id}", dto);
         }
+
+
+        // =====================================================
+        // PARKING CAMERA MANAGEMENT
+        // =====================================================
+
+        // GET: api/parking-management/cameras
+        [HttpGet("cameras")]
+        [Authorize(Policy = "Permission:parking.view")]
+        public async Task<IActionResult> GetParkingCameras()
+        {
+            return await ForwardGet("internal/admin/parking/cameras");
+        }
+
+        // POST: api/parking-management/cameras
+        [HttpPost("cameras")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> CreateParkingCamera(
+            [FromBody] CreateParkingCameraRequestDto dto)
+        {
+            return await ForwardPost("internal/admin/parking/cameras", dto);
+        }
+
+        // PUT: api/parking-management/cameras/{id}
+        [HttpPut("cameras/{id:int}")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> UpdateParkingCamera(
+            int id,
+            [FromBody] UpdateParkingCameraRequestDto dto)
+        {
+            return await ForwardPut(
+                $"internal/admin/parking/cameras/{id}", dto);
+        }
+
+        // PUT: api/parking-management/cameras/{id}/status
+        [HttpPut("cameras/{id:int}/status")]
+        [Authorize(Policy = "Permission:parking.manage")]
+        public async Task<IActionResult> UpdateParkingCameraStatus(
+            int id,
+            [FromBody] UpdateParkingCameraStatusRequestDto dto)
+        {
+            return await ForwardPut(
+                $"internal/admin/parking/cameras/{id}/status", dto);
+        }
+
     }
 }
