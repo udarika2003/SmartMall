@@ -353,5 +353,216 @@ namespace SmartMall.API.Controllers
                 message = "Parking zone updated successfully."
             });
         }
+
+        // =====================================================
+        // PARKING SLOT MANAGEMENT
+        // =====================================================
+
+        // GET: internal/admin/parking/slots
+        // Returns all parking slots with their zone,
+        // floor and current occupancy information.
+
+        [HttpGet("slots")]
+        public async Task<IActionResult> GetParkingSlots()
+        {
+            var slots = await _context.ParkingSlots
+                .AsNoTracking()
+                .Select(s => new
+                {
+                    s.Id,
+                    s.SlotNumber,
+                    s.ParkingZoneId,
+
+                    ZoneName = s.ParkingZone != null
+                        ? s.ParkingZone.Name
+                        : "",
+
+                    ParkingFloorId = s.ParkingZone != null
+                        ? s.ParkingZone.ParkingFloorId
+                        : 0,
+
+                    ParkingFloorName = s.ParkingZone != null &&
+                                       s.ParkingZone.ParkingFloor != null
+                        ? s.ParkingZone.ParkingFloor.Name
+                        : "",
+
+                    IsOccupied = _context.ParkingSessions.Any(session =>
+                        session.ParkingSlotId == s.Id &&
+                        session.ExitTime == null)
+                })
+                .OrderBy(s => s.SlotNumber)
+                .ToListAsync();
+
+            return Ok(slots);
+        }
+
+        // =====================================================
+        // CREATE PARKING SLOT
+        // =====================================================
+
+        // POST: internal/admin/parking/slots
+        [HttpPost("slots")]
+        public async Task<IActionResult> CreateParkingSlot(
+            [FromBody] CreateParkingSlotDto dto)
+        {
+            // Validate slot number
+            if (string.IsNullOrWhiteSpace(dto.SlotNumber))
+            {
+                return BadRequest(new
+                {
+                    message = "Slot number is required."
+                });
+            }
+
+            // Validate parking zone
+            if (dto.ParkingZoneId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Please select a valid parking zone."
+                });
+            }
+
+            // Check whether the selected zone exists
+            var zoneExists = await _context.ParkingZones
+                .AnyAsync(z => z.Id == dto.ParkingZoneId);
+
+            if (!zoneExists)
+            {
+                return BadRequest(new
+                {
+                    message = "Selected parking zone does not exist."
+                });
+            }
+
+            var slotNumber = dto.SlotNumber.Trim();
+
+            // Prevent duplicate slot numbers within the same zone
+            var duplicateExists = await _context.ParkingSlots
+                .AnyAsync(s =>
+                    s.ParkingZoneId == dto.ParkingZoneId &&
+                    s.SlotNumber.ToLower() == slotNumber.ToLower());
+
+            if (duplicateExists)
+            {
+                return Conflict(new
+                {
+                    message = "This slot number already exists in the selected zone."
+                });
+            }
+
+            // Create new parking slot
+            var slot = new ParkingSlot
+            {
+                SlotNumber = slotNumber,
+                ParkingZoneId = dto.ParkingZoneId
+            };
+
+            _context.ParkingSlots.Add(slot);
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking slot created successfully.",
+                id = slot.Id
+            });
+        }
+
+        // =====================================================
+        // UPDATE PARKING SLOT
+        // =====================================================
+
+        // PUT: internal/admin/parking/slots/{id}
+        [HttpPut("slots/{id:int}")]
+        public async Task<IActionResult> UpdateParkingSlot(
+            int id,
+            [FromBody] UpdateParkingSlotDto dto)
+        {
+            // Validate slot number
+            if (string.IsNullOrWhiteSpace(dto.SlotNumber))
+            {
+                return BadRequest(new
+                {
+                    message = "Slot number is required."
+                });
+            }
+
+            if (dto.ParkingZoneId <= 0)
+            {
+                return BadRequest(new
+                {
+                    message = "Please select a valid parking zone."
+                });
+            }
+
+            // Find existing parking slot
+            var slot = await _context.ParkingSlots
+                .FirstOrDefaultAsync(s => s.Id == id);
+
+            if (slot == null)
+            {
+                return NotFound(new
+                {
+                    message = "Parking slot not found."
+                });
+            }
+
+            // Check whether the selected zone exists
+            var zoneExists = await _context.ParkingZones
+                .AnyAsync(z => z.Id == dto.ParkingZoneId);
+
+            if (!zoneExists)
+            {
+                return BadRequest(new
+                {
+                    message = "Selected parking zone does not exist."
+                });
+            }
+
+            // Do not move a slot to another zone while it is occupied
+            var hasActiveSession = await _context.ParkingSessions
+                .AnyAsync(session =>
+                    session.ParkingSlotId == id &&
+                    session.ExitTime == null);
+
+            if (hasActiveSession && slot.ParkingZoneId != dto.ParkingZoneId)
+            {
+                return Conflict(new
+                {
+                    message = "Cannot change the zone while this parking slot is occupied."
+                });
+            }
+
+            var slotNumber = dto.SlotNumber.Trim();
+
+            // Check duplicate slot number, excluding the current slot
+            var duplicateExists = await _context.ParkingSlots
+                .AnyAsync(s =>
+                    s.Id != id &&
+                    s.ParkingZoneId == dto.ParkingZoneId &&
+                    s.SlotNumber.ToLower() == slotNumber.ToLower());
+
+            if (duplicateExists)
+            {
+                return Conflict(new
+                {
+                    message = "This slot number already exists in the selected zone."
+                });
+            }
+
+            // Update parking slot details
+            slot.SlotNumber = slotNumber;
+            slot.ParkingZoneId = dto.ParkingZoneId;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                success = true,
+                message = "Parking slot updated successfully."
+            });
+        }
     }
 }

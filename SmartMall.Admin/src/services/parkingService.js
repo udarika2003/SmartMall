@@ -37,3 +37,17 @@ export const createParkingZone = (data) =>
 // Update parking zone
 export const updateParkingZone = (id, data) =>
   api.put(`/parking-management/zones/${id}`, data)
+
+
+// ===============================
+// PARKING SLOT MANAGEMENT
+// ===============================
+
+export const getParkingSlots = () =>
+    api.get('/parking-management/slots')
+
+export const createParkingSlot = (data) =>
+    api.post('/parking-management/slots', data)
+
+export const updateParkingSlot = (id, data) =>
+    api.put(`/parking-management/slots/${id}`, data)
