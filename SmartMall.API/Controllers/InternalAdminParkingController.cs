@@ -1041,5 +1041,48 @@ namespace SmartMall.API.Controllers
         }
 
 
+
+        // GET: internal/admin/parking/detection-events
+        [HttpGet("detection-events")]
+        public async Task<IActionResult> GetDetectionEvents()
+        {
+            var events = await _context.ParkingDetectionEvents
+                .AsNoTracking()
+                .OrderByDescending(e => e.DetectedAt)
+                .Select(e => new
+                {
+                    e.Id,
+
+                    // Vehicle information
+                    e.VehicleId,
+                    VehicleNumber = e.Vehicle != null
+                        ? e.Vehicle.LicensePlate
+                        : null,
+
+                    // Camera information
+                    e.ParkingCameraId,
+                    CameraCode = e.ParkingCamera!.CameraCode,
+                    CameraName = e.ParkingCamera.CameraName,
+                    CameraRole = e.ParkingCamera.CameraRole.ToString(),
+
+                    // Detection information
+                    e.RawLicensePlate,
+                    e.NormalizedLicensePlate,
+                    e.Confidence,
+                    e.DetectedAt,
+                    e.ImageReference,
+                    e.IsMatched,
+                    e.ProcessingMessage,
+
+                    // Related parking session
+                    e.ParkingSessionId
+                })
+                .ToListAsync();
+
+            return Ok(events);
+        }
+
+
+
     }
 }

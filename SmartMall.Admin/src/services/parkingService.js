@@ -116,3 +116,8 @@ export const updateParkingRate = (id, data) =>
 // Activate / Deactivate a parking rate
 export const updateParkingRateStatus = (id, isActive) =>
   api.put(`/parking-management/rates/${id}/status`, isActive);
+
+
+// Get all parking detection events
+export const getParkingDetectionEvents = () =>
+  api.get('/parking-management/detection-events');

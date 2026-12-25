@@ -360,5 +360,16 @@ namespace SmartMall.Admin.API.Controllers
                 isActive);
         }
 
+
+
+        // GET: api/parking-management/detection-events
+        [HttpGet("detection-events")]
+        [Authorize(Policy = "Permission:parking.view")]
+        public async Task<IActionResult> GetDetectionEvents()
+        {
+            return await ForwardGet(
+                "internal/admin/parking/detection-events");
+        }
+
     }
 }
