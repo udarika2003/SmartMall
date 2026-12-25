@@ -1105,3 +1105,53 @@
   }
 }
 
+
+
+
+/* Technical Officer Navigation Only */
+
+.technical-dashboard .technical-feature-card {
+  cursor: pointer;
+}
+
+.technical-dashboard .technical-feature-card:hover {
+  transform: translateY(-3px);
+  transition: 0.2s ease;
+}
+
+.technical-dashboard .technical-feature-card:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 3px;
+}
+
+.technical-dashboard .technical-back-button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 18px;
+  margin-bottom: 20px;
+  cursor: pointer;
+  font-size: 14px;
+}
+
+.technical-dashboard .technical-back-button:hover {
+  background: #1d4ed8;
+}
+
+.technical-dashboard .technical-section {
+  width: 100%;
+}
+
+.technical-dashboard .technical-placeholder {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 30px;
+  margin-top: 25px;
+}
+
+.technical-dashboard .technical-placeholder p {
+  color: #64748b;
+}
+
