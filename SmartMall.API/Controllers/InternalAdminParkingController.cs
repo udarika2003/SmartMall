@@ -916,16 +916,25 @@ namespace SmartMall.API.Controllers
                 });
             }
 
+            dto.EffectiveFrom = EnsureUtc(dto.EffectiveFrom);
+
+            if (dto.EffectiveTo.HasValue)
+            {
+                dto.EffectiveTo = EnsureUtc(dto.EffectiveTo.Value);
+            }
+
             var rateName = dto.RateName.Trim();
+
 
             var duplicateExists = await _context.ParkingRates
                 .AnyAsync(r =>
                     r.RateName.ToLower() == rateName.ToLower() &&
                     r.IsActive &&
-                    dto.EffectiveFrom <= (r.EffectiveTo ?? DateTime.MaxValue) &&
+                    (!r.EffectiveTo.HasValue ||
+                     r.EffectiveTo.Value >= dto.EffectiveFrom) &&
                     (!dto.EffectiveTo.HasValue ||
-                     r.EffectiveTo == null ||
-                     r.EffectiveTo.Value >= dto.EffectiveFrom));
+                     r.EffectiveFrom <= dto.EffectiveTo.Value));
+
 
             if (duplicateExists)
                 return Conflict(new
@@ -981,6 +990,13 @@ namespace SmartMall.API.Controllers
             if (rate == null)
                 return NotFound(new { message = "Parking rate not found." });
 
+            dto.EffectiveFrom = EnsureUtc(dto.EffectiveFrom);
+
+            if (dto.EffectiveTo.HasValue)
+            {
+                dto.EffectiveTo = EnsureUtc(dto.EffectiveTo.Value);
+            }
+
             var rateName = dto.RateName.Trim();
 
             var duplicateExists = await _context.ParkingRates
@@ -988,10 +1004,10 @@ namespace SmartMall.API.Controllers
                     r.Id != id &&
                     r.RateName.ToLower() == rateName.ToLower() &&
                     r.IsActive &&
-                    dto.EffectiveFrom <= (r.EffectiveTo ?? DateTime.MaxValue) &&
+                    (!r.EffectiveTo.HasValue ||
+                     r.EffectiveTo.Value >= dto.EffectiveFrom) &&
                     (!dto.EffectiveTo.HasValue ||
-                     r.EffectiveTo == null ||
-                     r.EffectiveTo.Value >= dto.EffectiveFrom));
+                     r.EffectiveFrom <= dto.EffectiveTo.Value));
 
             if (duplicateExists)
                 return Conflict(new
@@ -1039,6 +1055,55 @@ namespace SmartMall.API.Controllers
                     : "Parking rate deactivated successfully."
             });
         }
+
+        private static DateTime EnsureUtc(DateTime date)
+        {
+            return date.Kind == DateTimeKind.Unspecified
+                ? DateTime.SpecifyKind(date, DateTimeKind.Utc)
+                : date.ToUniversalTime();
+        }
+
+
+        // GET: internal/admin/parking/detection-events
+        [HttpGet("detection-events")]
+        public async Task<IActionResult> GetDetectionEvents()
+        {
+            var events = await _context.ParkingDetectionEvents
+                .AsNoTracking()
+                .OrderByDescending(e => e.DetectedAt)
+                .Select(e => new
+                {
+                    e.Id,
+
+                    // Vehicle information
+                    e.VehicleId,
+                    VehicleNumber = e.Vehicle != null
+                        ? e.Vehicle.LicensePlate
+                        : null,
+
+                    // Camera information
+                    e.ParkingCameraId,
+                    CameraCode = e.ParkingCamera!.CameraCode,
+                    CameraName = e.ParkingCamera.CameraName,
+                    CameraRole = e.ParkingCamera.CameraRole.ToString(),
+
+                    // Detection information
+                    e.RawLicensePlate,
+                    e.NormalizedLicensePlate,
+                    e.Confidence,
+                    e.DetectedAt,
+                    e.ImageReference,
+                    e.IsMatched,
+                    e.ProcessingMessage,
+
+                    // Related parking session
+                    e.ParkingSessionId
+                })
+                .ToListAsync();
+
+            return Ok(events);
+        }
+
 
 
     }
