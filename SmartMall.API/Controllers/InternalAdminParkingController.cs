@@ -1104,6 +1104,175 @@ namespace SmartMall.API.Controllers
             return Ok(events);
         }
 
+        // =====================================================
+        // PARKING REPORTS
+        // =====================================================
+
+        // GET: internal/admin/parking/reports
+        [HttpGet("reports")]
+        public async Task<IActionResult> GetParkingReports(
+            [FromQuery] DateTime? fromDate,
+            [FromQuery] DateTime? toDate)
+        {
+            // Validate date range
+            if (fromDate.HasValue &&
+                toDate.HasValue &&
+                fromDate.Value.Date > toDate.Value.Date)
+            {
+                return BadRequest(new
+                {
+                    message = "From date cannot be later than To date."
+                });
+            }
+
+            // Convert date filters to UTC.
+            // ToDate is exclusive, so the selected end date is included.
+            DateTime? startDate = fromDate.HasValue
+                ? EnsureUtc(fromDate.Value.Date)
+                : null;
+
+            DateTime? endDateExclusive = toDate.HasValue
+                ? EnsureUtc(toDate.Value.Date.AddDays(1))
+                : null;
+
+
+            // =====================================================
+            // 1. PARKING SESSION REPORT
+            // =====================================================
+
+            var sessionsQuery = _context.ParkingSessions
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (startDate.HasValue)
+            {
+                sessionsQuery = sessionsQuery.Where(s =>
+                    s.EntryTime >= startDate.Value);
+            }
+
+            if (endDateExclusive.HasValue)
+            {
+                sessionsQuery = sessionsQuery.Where(s =>
+                    s.EntryTime < endDateExclusive.Value);
+            }
+
+            var totalSessions = await sessionsQuery.CountAsync();
+
+            var activeSessions = await sessionsQuery
+                .CountAsync(s => s.ExitTime == null);
+
+            var completedSessions = await sessionsQuery
+                .Where(s => s.ExitTime != null)
+                .Select(s => new
+                {
+                    s.EntryTime,
+                    s.ExitTime
+                })
+                .ToListAsync();
+
+            var averageDurationMinutes = completedSessions.Any()
+                ? completedSessions.Average(s =>
+                    (s.ExitTime!.Value - s.EntryTime).TotalMinutes)
+                : 0;
+
+
+            // =====================================================
+            // 2. PARKING OCCUPANCY REPORT
+            // Current occupancy, independent of date filters.
+            // =====================================================
+
+            var totalSlots = await _context.ParkingSlots
+                .CountAsync();
+
+            var occupiedSlots = await _context.ParkingSessions
+                .Where(s =>
+                    s.ExitTime == null &&
+                    s.ParkingSlotId != null)
+                .Select(s => s.ParkingSlotId)
+                .Distinct()
+                .CountAsync();
+
+            var availableSlots = totalSlots - occupiedSlots;
+
+            var occupancyPercentage = totalSlots > 0
+                ? Math.Round(
+                    (decimal)occupiedSlots / totalSlots * 100, 2)
+                : 0;
+
+
+            // =====================================================
+            // 3. ANPR DETECTION REPORT
+            // =====================================================
+
+            var detectionsQuery = _context.ParkingDetectionEvents
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (startDate.HasValue)
+            {
+                detectionsQuery = detectionsQuery.Where(e =>
+                    e.DetectedAt >= startDate.Value);
+            }
+
+            if (endDateExclusive.HasValue)
+            {
+                detectionsQuery = detectionsQuery.Where(e =>
+                    e.DetectedAt < endDateExclusive.Value);
+            }
+
+            var totalDetections = await detectionsQuery.CountAsync();
+
+            var matchedDetections = await detectionsQuery
+                .CountAsync(e => e.IsMatched);
+
+            var unmatchedDetections = await detectionsQuery
+                .CountAsync(e => !e.IsMatched);
+
+            var detectionMatchPercentage = totalDetections > 0
+                ? Math.Round(
+                    (decimal)matchedDetections / totalDetections * 100, 2)
+                : 0;
+
+
+            // =====================================================
+            // 4. RETURN REPORT SUMMARY
+            // =====================================================
+
+            return Ok(new
+            {
+                dateRange = new
+                {
+                    fromDate,
+                    toDate
+                },
+
+                sessionSummary = new
+                {
+                    totalSessions,
+                    activeSessions,
+                    completedSessions = completedSessions.Count,
+                    averageDurationMinutes = Math.Round(
+                        averageDurationMinutes, 2)
+                },
+
+                occupancySummary = new
+                {
+                    totalSlots,
+                    occupiedSlots,
+                    availableSlots,
+                    occupancyPercentage
+                },
+
+                detectionSummary = new
+                {
+                    totalDetections,
+                    matchedDetections,
+                    unmatchedDetections,
+                    detectionMatchPercentage
+                }
+            });
+        }
+
 
 
     }

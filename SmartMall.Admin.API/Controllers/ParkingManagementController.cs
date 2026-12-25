@@ -371,5 +371,34 @@ namespace SmartMall.Admin.API.Controllers
                 "internal/admin/parking/detection-events");
         }
 
+        // GET: api/parking-management/reports
+        [HttpGet("reports")]
+        [Authorize(Policy = "Permission:parking.view")]
+        public async Task<IActionResult> GetParkingReports(
+            [FromQuery] DateTime? fromDate,
+            [FromQuery] DateTime? toDate)
+        {
+            var query = new List<string>();
+
+            if (fromDate.HasValue)
+            {
+                query.Add($"fromDate={fromDate.Value:yyyy-MM-dd}");
+            }
+
+            if (toDate.HasValue)
+            {
+                query.Add($"toDate={toDate.Value:yyyy-MM-dd}");
+            }
+
+            var endpoint = "internal/admin/parking/reports";
+
+            if (query.Count > 0)
+            {
+                endpoint += "?" + string.Join("&", query);
+            }
+
+            return await ForwardGet(endpoint);
+        }
+
     }
 }
