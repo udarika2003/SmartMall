@@ -13,6 +13,8 @@ import ParkingRatesManagement from '../../components/parking/ParkingRatesManagem
 
 import DetectionEventsManagement from '../../components/parking/DetectionEventsManagement';
 
+import ParkingReportsManagement from '../../components/parking/ParkingReportsManagement';
+
 import api from '../../services/api'
 
 const parkingSections = [
@@ -264,6 +266,11 @@ const renderSection = () => {
   if (activeSection === 'Detection Events') {
   return <DetectionEventsManagement />;
   }
+
+  if (activeSection === 'Parking Reports') {
+    return <ParkingReportsManagement />
+  }
+
 
   return (
     <div className="parking-placeholder">

@@ -1,0 +1,194 @@
+
+.parking-reports-page {
+  width: 100%;
+  padding: 20px;
+  box-sizing: border-box;
+  color: #1f2937;
+}
+
+.parking-reports-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.parking-reports-header h2 {
+  margin: 0 0 6px;
+  font-size: 24px;
+}
+
+.parking-reports-header p {
+  margin: 0;
+  color: #6b7280;
+}
+
+.report-export-btn,
+.report-filter-section button {
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  cursor: pointer;
+  font-weight: 600;
+  background: #2563eb;
+  color: white;
+}
+
+.report-export-btn:hover,
+.report-filter-section button:hover {
+  background: #1d4ed8;
+}
+
+.report-filter-section {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 14px;
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+  margin-bottom: 28px;
+}
+
+.report-filter-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.report-filter-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4b5563;
+}
+
+.report-filter-field input {
+  min-width: 180px;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 7px;
+}
+
+.report-reset-btn {
+  background: #6b7280 !important;
+}
+
+.report-section {
+  margin-bottom: 32px;
+}
+
+.report-section h3 {
+  margin: 0 0 16px;
+  font-size: 19px;
+}
+
+.report-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.report-summary-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 18px;
+  min-width: 0;
+}
+
+.report-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.report-card-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.report-summary-card h2 {
+  margin: 14px 0 6px;
+  font-size: 27px;
+}
+
+.report-summary-card p {
+  margin: 0;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.report-chart-card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 18px;
+}
+
+.report-chart-card h4 {
+  margin: 0 0 18px;
+  font-size: 16px;
+}
+
+.parking-reports-loading,
+.parking-reports-error {
+  padding: 30px;
+  text-align: center;
+}
+
+.parking-reports-error {
+  color: #dc2626;
+}
+
+.report-inline-error {
+  padding: 12px;
+  margin-bottom: 16px;
+  border-radius: 8px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 14px;
+}
+
+@media (max-width: 1000px) {
+  .report-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .parking-reports-page {
+    padding: 12px;
+  }
+
+  .parking-reports-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .report-summary-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .report-filter-section {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .report-filter-field input {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .report-filter-section button {
+    width: 100%;
+  }
+}

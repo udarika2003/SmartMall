@@ -121,3 +121,7 @@ export const updateParkingRateStatus = (id, isActive) =>
 // Get all parking detection events
 export const getParkingDetectionEvents = () =>
   api.get('/parking-management/detection-events');
+
+// Get parking reports with optional date filters
+export const getParkingReports = (params = {}) =>
+  api.get('/parking-management/reports', { params });
