@@ -1,0 +1,120 @@
+
+/* Floor selection toolbar */
+.map-management-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+/* Floor selection dropdown */
+.map-management-toolbar select {
+  padding: 9px 14px;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+}
+
+/* Main floor map card */
+.floor-map-container {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-top: 20px;
+  height: auto;
+  overflow: visible;
+}
+
+/* Wrapper for the floor map */
+.map-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Container for the original SVG map */
+.floor-map-svg-container {
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+/* Display the complete SVG without cropping */
+.floor-map-svg-container svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: none;
+}
+
+/* Overlay for the selected node marker */
+.selected-node-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Node placement controls */
+.map-controls {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin: 20px 0;
+  flex-wrap: wrap;
+}
+
+/* Enable and disable node placement button */
+.node-placement-button {
+  background: #2563eb;
+  color: white;
+  border: none;
+  border-radius: 7px;
+  padding: 10px 16px;
+  cursor: pointer;
+}
+
+/* Button hover effect */
+.node-placement-button:hover {
+  background: #1d4ed8;
+}
+
+/* Display selected X and Y coordinates */
+.coordinates-panel {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 20px;
+  margin-top: 20px;
+}
+
+/* Message for floors without maps */
+.map-message {
+  color: #64748b;
+  padding: 30px 0;
+}
+
+/* Display the navigation map using the same responsive layout */
+.navigation-admin-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+}
+
+/* Map container */
+.map-image-wrapper {
+  width: 100%;
+  max-width: 650px; /* Reduce the displayed map width */
+  margin: 0 auto;   /* Center the map */
+}
+
+/* Display the map without changing its coordinate system */
+.navigation-admin-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+}
