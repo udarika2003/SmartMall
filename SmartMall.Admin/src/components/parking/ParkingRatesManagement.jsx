@@ -116,13 +116,18 @@ function ParkingRatesManagement() {
       return;
     }
 
+
+
     const payload = {
       rateName: form.rateName.trim(),
       hourlyRate: Number(form.hourlyRate),
-      effectiveFrom: `${form.effectiveFrom}T00:00:00`,
+
+      effectiveFrom: `${form.effectiveFrom}T00:00:00Z`,
+
       effectiveTo: form.effectiveTo
-        ? `${form.effectiveTo}T23:59:59`
+        ? `${form.effectiveTo}T23:59:59Z`
         : null,
+
       isActive: form.isActive
     };
 
