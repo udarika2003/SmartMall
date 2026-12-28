@@ -38,5 +38,13 @@ namespace SmartMall.API.Models
 
         public string? StoreName { get; set; }
         public int? MapNodeId { get; set; }
+
+        public bool IsDeleted { get; set; } = false;
+
+        public string? DeletedBy { get; set; }
+
+        public DateTime? DeletedAt { get; set; }
+
+        public string? DeletionReason { get; set; }
     }
 }
