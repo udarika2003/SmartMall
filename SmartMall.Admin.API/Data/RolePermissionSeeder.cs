@@ -1,4 +1,5 @@
 ﻿
+
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SmartMall.Admin.API.Models;
@@ -18,17 +19,32 @@ namespace SmartMall.Admin.API.Data
                 ["MallOwner"] = await GetAllPermissions(context),
 
                 // Overall mall operations
+                // MallManager does not get Parking, Promotions or Maps access.
                 ["MallManager"] = new[]
                 {
                     "dashboard.view",
-                    "shops.view", "shops.manage",
+
+                    // Shops
+                    "shops.view",
+                    "shops.manage",
+
+                    // Categories
+                    "categories.view",
+                    "categories.manage",
+
+                    // Food and Dining
+                    "dining.view",
                     "dining.manage",
+
+                    // Entertainment
+                    "entertainment.view",
                     "entertainment.manage",
-                    "promotions.view", "promotions.manage",
-                    "parking.view",
+
+                    // Facilities
+                    "facilities.view",
                     "facilities.manage",
-                    "maps.manage",
-                    "security.view",
+
+                    // Audit Logs
                     "audit.view"
                 },
 
@@ -36,7 +52,8 @@ namespace SmartMall.Admin.API.Data
                 ["TechnicalOfficer"] = new[]
                 {
                     "dashboard.view",
-                    "system.view", "system.manage",
+                    "system.view",
+                    "system.manage",
                     "maps.manage",
                     "audit.view"
                 },
@@ -45,25 +62,29 @@ namespace SmartMall.Admin.API.Data
                 ["MarketingManager"] = new[]
                 {
                     "dashboard.view",
-                    "promotions.view", "promotions.manage"
+                    "promotions.view",
+                    "promotions.manage"
                 },
 
                 // Parking operations
                 ["ParkingManager"] = new[]
                 {
                     "dashboard.view",
-                    "parking.view", "parking.manage"
+                    "parking.view",
+                    "parking.manage"
                 },
 
                 // Security operations
                 ["SecurityOfficer"] = new[]
                 {
                     "dashboard.view",
-                    "security.view", "security.manage",
+                    "security.view",
+                    "security.manage",
                     "parking.view"
                 }
             };
 
+            // Load all permissions from database
             var permissions = await context.Permissions
                 .ToDictionaryAsync(p => p.Name, p => p.Id);
 
@@ -77,6 +98,7 @@ namespace SmartMall.Admin.API.Data
                         $"Role '{roleEntry.Key}' does not exist.");
                 }
 
+                // Assign missing permissions
                 foreach (var permissionName in roleEntry.Value)
                 {
                     if (!permissions.TryGetValue(
@@ -98,6 +120,23 @@ namespace SmartMall.Admin.API.Data
                             PermissionId = permissionId
                         });
                     }
+                }
+
+                // Remove unwanted permissions only from MallManager
+                if (roleEntry.Key == "MallManager")
+                {
+                    var allowedPermissionIds = roleEntry.Value
+                        .Select(name => permissions[name])
+                        .ToHashSet();
+
+                    var unwantedPermissions = await context.RolePermissions
+                        .Where(rp =>
+                            rp.RoleId == role.Id &&
+                            !allowedPermissionIds.Contains(rp.PermissionId))
+                        .ToListAsync();
+
+                    context.RolePermissions.RemoveRange(
+                        unwantedPermissions);
                 }
             }
 

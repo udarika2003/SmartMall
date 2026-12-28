@@ -29,5 +29,7 @@ namespace SmartMall.API.Models
 
         public int? MapNodeId { get; set; }
         public MapNode? MapNode { get; set; }
+
+        public bool IsDeleted { get; set; } = false;
     }
 }

@@ -1,4 +1,5 @@
 ﻿
+
 using Microsoft.EntityFrameworkCore;
 using SmartMall.Admin.API.Models;
 
@@ -24,12 +25,20 @@ namespace SmartMall.Admin.API.Data
                 new() { Name = "roles.view", Description = "View roles", Module = "Roles" },
                 new() { Name = "roles.manage", Description = "Manage roles and permissions", Module = "Roles" },
 
+                // Categories
+                new() { Name = "categories.view", Description = "View categories", Module = "Categories" },
+                new() { Name = "categories.manage", Description = "Manage categories", Module = "Categories" },
+
                 // Shops and tenants
                 new() { Name = "shops.view", Description = "View shops", Module = "Shops" },
                 new() { Name = "shops.manage", Description = "Manage shops and tenants", Module = "Shops" },
 
-                // Food and entertainment
+                // Food and dining
+                new() { Name = "dining.view", Description = "View food and dining", Module = "Dining" },
                 new() { Name = "dining.manage", Description = "Manage food and dining", Module = "Dining" },
+
+                // Entertainment
+                new() { Name = "entertainment.view", Description = "View entertainment", Module = "Entertainment" },
                 new() { Name = "entertainment.manage", Description = "Manage entertainment", Module = "Entertainment" },
 
                 // Promotions
@@ -45,8 +54,12 @@ namespace SmartMall.Admin.API.Data
                 new() { Name = "security.manage", Description = "Manage security and ANPR operations", Module = "Security" },
 
                 // Facilities and maps
+                new() { Name = "facilities.view", Description = "View mall facilities", Module = "Facilities" },
                 new() { Name = "facilities.manage", Description = "Manage mall facilities", Module = "Facilities" },
                 new() { Name = "maps.manage", Description = "Manage mall maps and navigation", Module = "Maps" },
+
+                // Map nodes
+                new() { Name = "mapnodes.view", Description = "View map nodes for dropdowns and navigation", Module = "Map Nodes" },
 
                 // Technical administration
                 new() { Name = "system.view", Description = "View system health and logs", Module = "System" },

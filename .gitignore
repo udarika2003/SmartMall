@@ -361,3 +361,18 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# SmartMall environment and secret configuration files
+.env
+.env.*
+**/.env
+**/.env.*
+
+# Secret JSON files
+**/secret.json
+**/secrets.json
+**/*secret*.json
+
+# Application settings containing credentials
+**/appsettings.json
+**/appsettings.*.json
