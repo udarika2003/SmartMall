@@ -44,6 +44,8 @@ namespace SmartMall.Admin.API.Data
                     "facilities.view",
                     "facilities.manage",
 
+                    "mapnodes.view",
+
                     // Audit Logs
                     "audit.view"
                 },
