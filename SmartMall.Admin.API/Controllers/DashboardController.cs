@@ -1,4 +1,7 @@
-﻿using System.Net.Http.Json;
+
+
+using System.Net.Http;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -31,7 +34,7 @@ namespace SmartMall.Admin.API.Controllers
             _httpClientFactory = httpClientFactory;
         }
 
-        // OWNER DASHBOARD - EXISTING
+        // OWNER DASHBOARD
         [HttpGet("summary")]
         public async Task<IActionResult> GetSummary()
         {
@@ -60,7 +63,48 @@ namespace SmartMall.Admin.API.Controllers
             return Ok(response);
         }
 
-        // OWNER DASHBOARD - EXISTING
+        // MALL MANAGER DASHBOARD
+        [HttpGet("mall-summary")]
+        public async Task<IActionResult> GetMallSummary()
+        {
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                using var response = await client.GetAsync(
+                    "internal/admin/dashboard/mall-manager-summary");
+
+                var content = await response.Content.ReadAsStringAsync();
+
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json",
+                    Content = content
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(
+                    StatusCodes.Status502BadGateway,
+                    new
+                    {
+                        message = "Unable to connect to the Main API."
+                    });
+            }
+            catch (TaskCanceledException)
+            {
+                return StatusCode(
+                    StatusCodes.Status504GatewayTimeout,
+                    new
+                    {
+                        message = "Main API request timed out."
+                    });
+            }
+        }
+
+        // RECENT ADMIN ACTIVITIES
         [HttpGet("recent-activities")]
         public async Task<IActionResult> GetRecentActivities()
         {
@@ -110,7 +154,10 @@ namespace SmartMall.Admin.API.Controllers
                 {
                     return StatusCode(
                         StatusCodes.Status502BadGateway,
-                        new { message = "Main API returned an empty response." }
+                        new
+                        {
+                            message = "Main API returned an empty response."
+                        }
                     );
                 }
 

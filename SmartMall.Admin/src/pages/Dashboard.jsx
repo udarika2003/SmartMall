@@ -1,9 +1,11 @@
 
+
 import { useEffect, useState } from 'react'
 import api from '../services/api'
 
 function Dashboard({ admin }) {
   const [summary, setSummary] = useState(null)
+  const [mallSummary, setMallSummary] = useState(null)
   const [activities, setActivities] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -19,6 +21,15 @@ function Dashboard({ admin }) {
 
         setSummary(summaryResponse.data)
         setActivities(activityResponse.data)
+
+        // Mall summary is supplementary.
+        // Its failure should not prevent the Admin Dashboard from loading.
+        try {
+          const mallResponse = await api.get('/dashboard/mall-summary')
+          setMallSummary(mallResponse.data)
+        } catch (mallError) {
+          console.error('Unable to load mall summary:', mallError)
+        }
       } catch (err) {
         if (err.response?.status === 401) {
           setError('Your session has expired. Please log in again.')
@@ -63,6 +74,8 @@ function Dashboard({ admin }) {
         Here's your SmartMall administration overview.
       </p>
 
+      <h2 className="activity-heading">Admin Overview</h2>
+
       <div className="dashboard-stats">
         <div className="stat-card">
           <h3>Total Admins</h3>
@@ -87,6 +100,30 @@ function Dashboard({ admin }) {
         <div className="stat-card">
           <h3>Total Audit Logs</h3>
           <h2>{summary?.totalAuditLogs ?? 0}</h2>
+        </div>
+      </div>
+
+      <h2 className="activity-heading">Mall Overview</h2>
+
+      <div className="dashboard-stats">
+        <div className="stat-card">
+          <h3>Total Shops</h3>
+          <h2>{mallSummary?.totalShops ?? 0}</h2>
+        </div>
+
+        <div className="stat-card">
+          <h3>Food Dining</h3>
+          <h2>{mallSummary?.diningOutlets ?? 0}</h2>
+        </div>
+
+        <div className="stat-card">
+          <h3>Entertainment</h3>
+          <h2>{mallSummary?.entertainmentFacilities ?? 0}</h2>
+        </div>
+
+        <div className="stat-card">
+          <h3>Facilities</h3>
+          <h2>{mallSummary?.totalFacilities ?? 0}</h2>
         </div>
       </div>
 
