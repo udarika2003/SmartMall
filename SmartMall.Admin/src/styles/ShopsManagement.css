@@ -1,0 +1,430 @@
+/* =========================
+   SHOPS MANAGEMENT
+========================= */
+
+.shops-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.shops-header-actions .create-admin-button {
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  padding: 13px 22px;
+  border-radius: 10px;
+  box-shadow: 0 5px 14px rgba(124, 58, 237, 0.2);
+}
+
+.shops-header-actions .create-admin-button:hover {
+  background: linear-gradient(135deg, #6d28d9, #4338ca);
+}
+
+.shops-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.shops-list-heading h2 {
+  color: #0f172a;
+  font-size: 21px;
+  margin: 0;
+}
+
+.shops-list-heading span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* Shop Grid */
+
+.shops-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 22px;
+  margin-top: 25px;
+}
+
+/* Shop Cards */
+
+.shop-card {
+  background: white;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(30, 41, 59, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.shop-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 15px 30px rgba(37, 99, 235, 0.14);
+}
+
+.shop-image {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+}
+
+.shop-card-content {
+  padding: 22px;
+}
+
+.shop-card-content h2 {
+  color: #1e3a8a;
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.shop-card-content p {
+  color: #6b7280;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.shop-details {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 15px;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.shop-details span {
+  overflow-wrap: anywhere;
+}
+
+/* Shop Card Actions */
+
+.shop-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.shop-card-actions button {
+  flex: 1;
+}
+
+/* =========================
+   ADD / EDIT SHOP MODAL
+========================= */
+
+.shop-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.shop-form-section {
+  width: 100%;
+  max-width: 850px;
+  max-height: 90vh;
+  overflow-y: auto;
+  margin: auto;
+  padding: 30px;
+  border: none;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+  animation: shopModalOpen 0.25s ease;
+}
+
+@keyframes shopModalOpen {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.shop-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.shop-modal-header h2 {
+  margin: 0;
+  color: #312e81;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.shop-modal-close {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: #fee2e2;
+  color: #dc2626;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.shop-modal-close:hover {
+  background: #fecaca;
+}
+
+/* Shop Form Grid */
+
+.shop-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.shop-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.shop-form-group label {
+  display: block;
+  color: #3730a3;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.shop-form-group input,
+.shop-form-group select,
+.shop-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  background: #f8faff;
+  color: #1f2937;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.shop-form-group textarea {
+  resize: vertical;
+}
+
+.shop-form-group select {
+  min-height: 44px;
+  cursor: pointer;
+  appearance: auto;
+}
+
+.shop-form-group input:focus,
+.shop-form-group select:focus,
+.shop-form-group textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.13);
+  background: white;
+}
+
+.shop-form-group select option {
+  background: white;
+  color: #1f2937;
+}
+
+.shop-form-group select:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.shop-form-group small {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.shop-description-group {
+  grid-column: 1 / -1;
+}
+
+.shop-image-preview img {
+  border: 3px solid #c7d2fe;
+  border-radius: 12px;
+}
+
+.shop-form-error {
+  margin-bottom: 18px;
+  padding: 12px 15px;
+  border-radius: 10px;
+}
+
+/* Shop Form Buttons */
+
+.shop-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admin-primary-button,
+.admin-secondary-button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.admin-primary-button {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+}
+
+.admin-primary-button:hover {
+  background: #4338ca;
+}
+
+.admin-secondary-button {
+  background: #e2e8f0;
+  color: #111827;
+}
+
+.admin-secondary-button:hover {
+  background: #d1d5db;
+}
+
+.admin-primary-button:disabled,
+.admin-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Delete Button */
+
+.admin-delete-button {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-delete-button:hover {
+  background: linear-gradient(135deg, #dc2626, #ea580c);
+}
+
+.admin-delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Delete Confirmation Modal */
+
+.shop-delete-modal {
+  width: 100%;
+  max-width: 460px;
+  padding: 28px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.25);
+}
+
+.shop-delete-modal p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+.shop-delete-modal .shop-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+
+/* =========================
+   SHOP RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 650px) {
+  .shop-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-description-group {
+    grid-column: auto;
+  }
+
+  .shops-header-actions {
+    flex-wrap: wrap;
+  }
+
+  .shops-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .shop-modal-overlay {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .shop-form-section {
+    padding: 20px;
+    max-height: 95vh;
+  }
+
+  .shop-modal-header h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .shop-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .shop-form-actions button {
+    width: 100%;
+  }
+
+  .shops-list-heading {
+    align-items: flex-start;
+  }
+
+  .dashboard-content .shops-grid {
+    grid-template-columns: 1fr;
+  }
+}

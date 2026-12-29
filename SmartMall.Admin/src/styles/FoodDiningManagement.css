@@ -1,0 +1,444 @@
+/* =========================
+   FOOD DINING MANAGEMENT
+========================= */
+
+.food-dining-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.food-dining-header-actions .create-admin-button {
+  background: linear-gradient(135deg, #7c3aed, #4f46e5);
+  padding: 13px 22px;
+  border-radius: 10px;
+  box-shadow: 0 5px 14px rgba(124, 58, 237, 0.2);
+}
+
+.food-dining-header-actions .create-admin-button:hover {
+  background: linear-gradient(135deg, #6d28d9, #4338ca);
+}
+
+.food-dining-list-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  margin-top: 30px;
+}
+
+.food-dining-list-heading h2 {
+  color: #0f172a;
+  font-size: 21px;
+  margin: 0;
+}
+
+.food-dining-list-heading span {
+  color: #64748b;
+  font-size: 14px;
+}
+
+/* Food Dining Grid */
+
+.food-dining-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 22px;
+  margin-top: 25px;
+}
+
+/* Food Dining Cards */
+
+.food-dining-card {
+  background: white;
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+  box-shadow: 0 5px 20px rgba(30, 41, 59, 0.08);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.food-dining-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 15px 30px rgba(37, 99, 235, 0.14);
+}
+
+.food-dining-image {
+  display: block;
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+  background: linear-gradient(135deg, #dbeafe, #ede9fe);
+}
+
+.food-dining-card-content {
+  padding: 22px;
+}
+
+.food-dining-card-content h2 {
+  color: #1e3a8a;
+  margin: 0 0 10px;
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.food-dining-card-content p {
+  color: #6b7280;
+  line-height: 1.5;
+  margin: 0;
+}
+
+.food-dining-details {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  margin-top: 15px;
+  padding: 14px;
+  background: #f8fafc;
+  border-radius: 12px;
+  font-size: 13px;
+  color: #475569;
+}
+
+.food-dining-details span {
+  overflow-wrap: anywhere;
+}
+
+/* Food Dining Card Actions */
+
+.food-dining-card-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 18px;
+  padding-top: 15px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.food-dining-card-actions button {
+  flex: 1;
+}
+
+/* =========================
+   ADD / EDIT FOOD DINING MODAL
+========================= */
+
+.food-dining-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, 0.65);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  overflow-y: auto;
+}
+
+.food-dining-form-section {
+  width: 100%;
+  max-width: 850px;
+  max-height: 90vh;
+  overflow-y: auto;
+  margin: auto;
+  padding: 30px;
+  border: none;
+  border-radius: 20px;
+  background: white;
+  box-shadow: 0 25px 70px rgba(0, 0, 0, 0.25);
+  animation: foodDiningModalOpen 0.25s ease;
+}
+
+@keyframes foodDiningModalOpen {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.97);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.food-dining-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.food-dining-modal-header h2 {
+  margin: 0;
+  color: #312e81;
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.food-dining-modal-close {
+  width: 38px;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  background: #fee2e2;
+  color: #dc2626;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.food-dining-modal-close:hover {
+  background: #fecaca;
+}
+
+/* Food Dining Form Grid */
+
+.food-dining-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.food-dining-form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+
+.food-dining-form-group label {
+  display: block;
+  color: #3730a3;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.food-dining-form-group input,
+.food-dining-form-group select,
+.food-dining-form-group textarea {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 12px 14px;
+  border: 1px solid #c7d2fe;
+  border-radius: 10px;
+  background: #f8faff;
+  color: #1f2937;
+  font-size: 14px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.food-dining-form-group textarea {
+  resize: vertical;
+}
+
+.food-dining-form-group select {
+  min-height: 44px;
+  cursor: pointer;
+  appearance: auto;
+}
+
+.food-dining-form-group input:focus,
+.food-dining-form-group select:focus,
+.food-dining-form-group textarea:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.13);
+  background: white;
+}
+
+.food-dining-form-group select option {
+  background: white;
+  color: #1f2937;
+}
+
+.food-dining-form-group select:disabled {
+  background: #f3f4f6;
+  color: #9ca3af;
+  cursor: not-allowed;
+}
+
+.food-dining-form-group small {
+  display: block;
+  margin-top: 6px;
+  color: #64748b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.food-dining-description-group {
+  grid-column: 1 / -1;
+}
+
+.food-dining-image-preview {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.food-dining-image-preview img {
+  width: 100%;
+  max-width: 250px;
+  height: 150px;
+  object-fit: cover;
+  border: 3px solid #c7d2fe;
+  border-radius: 12px;
+}
+
+.food-dining-form-error {
+  margin-bottom: 18px;
+  padding: 12px 15px;
+}
+
+/* Food Dining Form Buttons */
+
+.food-dining-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.admin-primary-button,
+.admin-secondary-button {
+  padding: 12px 24px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 14px;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.admin-primary-button {
+  background: linear-gradient(135deg, #4f46e5, #7c3aed);
+  color: white;
+}
+
+.admin-primary-button:hover {
+  background: #4338ca;
+}
+
+.admin-secondary-button {
+  background: #e2e8f0;
+  color: #111827;
+}
+
+.admin-secondary-button:hover {
+  background: #d1d5db;
+}
+
+.admin-primary-button:disabled,
+.admin-secondary-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* Delete Button */
+
+.admin-delete-button {
+  background: linear-gradient(135deg, #ef4444, #f97316);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 10px 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.admin-delete-button:hover {
+  background: linear-gradient(135deg, #dc2626, #ea580c);
+}
+
+.admin-delete-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Delete Confirmation Modal */
+
+.food-dining-delete-modal {
+  width: 100%;
+  max-width: 460px;
+  padding: 28px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 25px 70px rgba(15, 23, 42, 0.25);
+}
+
+.food-dining-delete-modal p {
+  color: #475569;
+  line-height: 1.6;
+}
+
+.food-dining-delete-modal .food-dining-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+/* =========================
+   FOOD DINING RESPONSIVE DESIGN
+========================= */
+
+@media (max-width: 650px) {
+  .food-dining-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .food-dining-description-group {
+    grid-column: auto;
+  }
+
+  .food-dining-header-actions {
+    flex-wrap: wrap;
+  }
+
+  .food-dining-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .food-dining-modal-overlay {
+    padding: 10px;
+    align-items: flex-start;
+  }
+
+  .food-dining-form-section {
+    padding: 20px;
+    max-height: 95vh;
+  }
+
+  .food-dining-modal-header h2 {
+    font-size: 20px;
+  }
+}
+
+@media (max-width: 600px) {
+  .food-dining-form-actions {
+    flex-direction: column-reverse;
+  }
+
+  .food-dining-form-actions button {
+    width: 100%;
+  }
+
+  .food-dining-list-heading {
+    align-items: flex-start;
+  }
+
+  .dashboard-content .food-dining-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .food-dining-card-actions {
+    flex-direction: column;
+  }
+}

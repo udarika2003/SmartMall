@@ -1,4 +1,5 @@
 
+
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -8,8 +9,9 @@ using Microsoft.OpenApi;
 using SmartMall.Admin.API.Authorization;
 using SmartMall.Admin.API.Data;
 using SmartMall.Admin.API.Models;
-using System.Text;
 using SmartMall.Admin.API.Security;
+using SmartMall.Admin.API.Services;
+using System.Text;
 
 namespace SmartMall.Admin.API
 {
@@ -29,8 +31,16 @@ namespace SmartMall.Admin.API
                     "AdminConnection is missing.");
 
             builder.Services.AddDbContext<AdminDbContext>(options =>
-                options.UseNpgsql(adminConnection));
-
+                options.UseNpgsql(
+                    adminConnection,
+                    npgsqlOptions =>
+                    {
+                        npgsqlOptions.EnableRetryOnFailure(
+                            maxRetryCount: 5,
+                            maxRetryDelay: TimeSpan.FromSeconds(10),
+                            errorCodesToAdd: null
+                        );
+                    }));
 
             // ==========================================
             // 2. ASP.NET CORE IDENTITY
@@ -40,7 +50,6 @@ namespace SmartMall.Admin.API
                 .AddIdentity<ApplicationUser, IdentityRole>()
                 .AddEntityFrameworkStores<AdminDbContext>()
                 .AddDefaultTokenProviders();
-
 
             // ==========================================
             // 3. JWT AUTHENTICATION
@@ -85,60 +94,58 @@ namespace SmartMall.Admin.API
                     options.DefaultChallengeScheme =
                         JwtBearerDefaults.AuthenticationScheme;
                 })
+                .AddJwtBearer(options =>
+                {
+                    options.TokenValidationParameters =
+                        new TokenValidationParameters
+                        {
+                            ValidateIssuer = true,
+                            ValidateAudience = true,
+                            ValidateLifetime = true,
+                            ValidateIssuerSigningKey = true,
 
-.AddJwtBearer(options =>
-{
-    options.TokenValidationParameters =
-        new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidateAudience = true,
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
+                            ValidIssuer = issuer,
+                            ValidAudience = audience,
 
-            ValidIssuer = issuer,
-            ValidAudience = audience,
+                            IssuerSigningKey =
+                                new SymmetricSecurityKey(key),
 
-            IssuerSigningKey =
-                new SymmetricSecurityKey(key),
+                            ClockSkew = TimeSpan.FromSeconds(30)
+                        };
 
-            ClockSkew = TimeSpan.FromSeconds(30)
-        };
+                    options.Events = new JwtBearerEvents
+                    {
+                        OnAuthenticationFailed = context =>
+                        {
+                            var logger = context.HttpContext.RequestServices
+                                .GetRequiredService<ILogger<Program>>();
 
-    options.Events = new JwtBearerEvents
-    {
-        OnAuthenticationFailed = context =>
-        {
-            var logger = context.HttpContext.RequestServices
-                .GetRequiredService<ILogger<Program>>();
+                            logger.LogError(
+                                context.Exception,
+                                "JWT authentication failed.");
 
-            logger.LogError(
-                context.Exception,
-                "JWT authentication failed.");
+                            return Task.CompletedTask;
+                        },
 
-            return Task.CompletedTask;
-        },
+                        OnChallenge = context =>
+                        {
+                            var logger = context.HttpContext.RequestServices
+                                .GetRequiredService<ILogger<Program>>();
 
-        OnChallenge = context =>
-        {
-            var logger = context.HttpContext.RequestServices
-                .GetRequiredService<ILogger<Program>>();
+                            logger.LogWarning(
+                                "JWT challenge: {Error}. {Description}",
+                                context.Error,
+                                context.ErrorDescription);
 
-            logger.LogWarning(
-                "JWT challenge: {Error}. {Description}",
-                context.Error,
-                context.ErrorDescription);
-
-            return Task.CompletedTask;
-        }
-    };
-});
+                            return Task.CompletedTask;
+                        }
+                    };
+                });
 
             // ==========================================
             // 4. AUTHORIZATION
             // ==========================================
 
-            // Permission-based authorization
             builder.Services.AddAuthorization();
 
             builder.Services.AddSingleton<
@@ -149,27 +156,29 @@ namespace SmartMall.Admin.API
                 IAuthorizationHandler,
                 PermissionAuthorizationHandler>();
 
-
             // ==========================================
             // 5. CONTROLLERS AND API DOCUMENTATION
             // ==========================================
-
 
             builder.Services.AddCors(options =>
             {
                 options.AddPolicy("SmartMallAdminFrontend", policy =>
                 {
                     policy.WithOrigins(
-                         "http://localhost:5173",
-                         "http://localhost:5174"
-                         )
-                          .AllowAnyHeader()
-                          .AllowAnyMethod();
+                            "http://localhost:5173",
+                            "http://localhost:5174"
+                        )
+                        .AllowAnyHeader()
+                        .AllowAnyMethod();
                 });
             });
 
-
             builder.Services.AddControllers();
+
+            // Supabase image storage service
+            builder.Services.AddHttpClient<SupabaseStorageService>();
+
+            // Main API request signing
             builder.Services.AddTransient<AdminRequestSigningHandler>();
 
             builder.Services.AddHttpClient("MainApi", client =>
@@ -182,33 +191,36 @@ namespace SmartMall.Admin.API
                 client.Timeout = TimeSpan.FromSeconds(30);
             })
             .AddHttpMessageHandler<AdminRequestSigningHandler>();
+
             builder.Services.AddEndpointsApiExplorer();
+
             builder.Services.AddSwaggerGen(options =>
             {
-                options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-                {
-                    Name = "Authorization",
-                    Type = SecuritySchemeType.Http,
-                    Scheme = "bearer",
-                    BearerFormat = "JWT",
-                    In = ParameterLocation.Header,
-                    Description = "Enter your JWT access token."
-                });
+                options.AddSecurityDefinition(
+                    "Bearer",
+                    new OpenApiSecurityScheme
+                    {
+                        Name = "Authorization",
+                        Type = SecuritySchemeType.Http,
+                        Scheme = "bearer",
+                        BearerFormat = "JWT",
+                        In = ParameterLocation.Header,
+                        Description = "Enter your JWT access token."
+                    });
 
                 options.AddSecurityRequirement(document =>
                     new OpenApiSecurityRequirement
                     {
-                        [new OpenApiSecuritySchemeReference("Bearer", document)] = []
+                        [new OpenApiSecuritySchemeReference(
+                            "Bearer", document)] = []
                     });
             });
-
 
             // ==========================================
             // 6. BUILD APPLICATION
             // ==========================================
 
             var app = builder.Build();
-
 
             // ==========================================
             // 7. DATABASE INITIALIZATION / SEEDING
@@ -240,7 +252,6 @@ namespace SmartMall.Admin.API
                     services.GetRequiredService<IConfiguration>());
             }
 
-
             // ==========================================
             // 8. DEVELOPMENT API DOCUMENTATION
             // ==========================================
@@ -251,12 +262,12 @@ namespace SmartMall.Admin.API
                 app.UseSwaggerUI();
             }
 
-
             // ==========================================
             // 9. HTTP REQUEST PIPELINE
             // ==========================================
 
             app.UseHttpsRedirection();
+
             app.UseCors("SmartMallAdminFrontend");
 
             app.UseAuthentication();
@@ -264,7 +275,6 @@ namespace SmartMall.Admin.API
             app.UseAuthorization();
 
             app.MapControllers();
-
 
             // ==========================================
             // 10. RUN APPLICATION

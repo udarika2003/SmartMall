@@ -22,5 +22,7 @@
         public string OpenTime { get; set; } = string.Empty;
         public string CloseTime { get; set; } = string.Empty;
         public string HotlineNumber { get; set; } = string.Empty;
+
+        public bool IsDeleted { get; set; } = false;
     }
 }

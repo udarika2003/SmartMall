@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import api from './services/api'
 
@@ -11,6 +10,11 @@ import MallManagerDashboard from './pages/dashboards/MallManagerDashboard'
 
 import AdminManagement from './pages/AdminManagement'
 import ShopsManagement from './pages/ShopsManagement'
+import FoodDiningManagement from './pages/FoodDiningManagement'
+import EntertainmentManagement from './pages/EntertainmentManagement'
+import FacilitiesManagement from './pages/FacilitiesManagement'
+import CategoryManagement from './pages/CategoryManagement'
+import AuditLogs from './pages/AuditLogs'
 
 import './App.css'
 
@@ -110,7 +114,12 @@ function App() {
         return <OwnerDashboard admin={admin} />
 
       case 'mallmanager':
-        return <MallManagerDashboard admin={admin} />
+        return (
+          <MallManagerDashboard
+            admin={admin}
+            onNavigate={setActivePage}
+          />
+        )
 
       case 'parkingmanager':
         return <ParkingDashboard admin={admin} />
@@ -140,7 +149,6 @@ function App() {
   if (admin) {
     return (
       <div className="app-layout">
-
         <header className="dashboard-header">
           <div className="header-brand">
             <div className="brand-icon">S</div>
@@ -163,7 +171,6 @@ function App() {
         </header>
 
         <div className="dashboard-navigation">
-
           <button
             onClick={() => setActivePage('Dashboard')}
             className={activePage === 'Dashboard' ? 'active' : ''}
@@ -193,6 +200,50 @@ function App() {
             </button>
           )}
 
+          {hasPermission('dining.view') && (
+            <button
+              onClick={() => setActivePage('Food & Dining')}
+              className={activePage === 'Food & Dining' ? 'active' : ''}
+            >
+              Food & Dining
+            </button>
+          )}
+
+          {hasPermission('entertainment.view') && (
+            <button
+              onClick={() => setActivePage('Entertainment')}
+              className={activePage === 'Entertainment' ? 'active' : ''}
+            >
+              Entertainment
+            </button>
+          )}
+
+          {hasPermission('categories.view') && (
+            <button
+              onClick={() => setActivePage('Categories')}
+              className={activePage === 'Categories' ? 'active' : ''}
+            >
+              Categories
+            </button>
+          )}
+
+          {hasPermission('facilities.view') && (
+            <button
+              onClick={() => setActivePage('Facilities')}
+              className={activePage === 'Facilities' ? 'active' : ''}
+            >
+              Facilities
+            </button>
+          )}
+
+          {hasPermission('audit.view') && (
+            <button
+              onClick={() => setActivePage('Audit Logs')}
+              className={activePage === 'Audit Logs' ? 'active' : ''}
+            >
+              Audit Logs
+            </button>
+          )}
         </div>
 
         {activePage === 'Dashboard' && getDashboard()}
@@ -207,6 +258,30 @@ function App() {
             <ShopsManagement />
           )}
 
+        {activePage === 'Food & Dining' &&
+          hasPermission('dining.view') && (
+            <FoodDiningManagement />
+          )}
+
+        {activePage === 'Entertainment' &&
+          hasPermission('entertainment.view') && (
+            <EntertainmentManagement />
+          )}
+
+        {activePage === 'Categories' &&
+          hasPermission('categories.view') && (
+            <CategoryManagement />
+          )}
+
+        {activePage === 'Facilities' &&
+          hasPermission('facilities.view') && (
+            <FacilitiesManagement />
+          )}
+
+        {activePage === 'Audit Logs' &&
+          hasPermission('audit.view') && (
+            <AuditLogs />
+          )}
       </div>
     )
   }
@@ -214,7 +289,6 @@ function App() {
   return (
     <div className="login-container">
       <div className="login-card">
-
         <div className="brand">
           <div className="login-brand-icon">S</div>
           <h1>SmartMall</h1>
@@ -261,7 +335,6 @@ function App() {
         <p className="footer-text">
           SmartMall Admin Management System
         </p>
-
       </div>
     </div>
   )
