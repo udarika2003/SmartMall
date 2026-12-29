@@ -1,5 +1,6 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { getMapNodes } from "../../services/mapService";
 
 // Import the same Ground Floor SVG used by Web Navigation
 import groundFloorMap from "../../assets/maps/FLOOR_DEMARCATE_-_GROUND_FLOOR.svg";
@@ -12,6 +13,10 @@ const GROUND_FLOOR = {
   height: 1346,
 };
 
+// Ground Floor database ID
+// Confirm this ID using your Floors table
+const GROUND_FLOOR_ID = 1;
+
 function MapManagement() {
 
   // Store the selected floor
@@ -23,6 +28,48 @@ function MapManagement() {
   // Store the selected map coordinates
   const [selectedPoint, setSelectedPoint] = useState(null);
 
+  // Store all existing map nodes from the database
+  const [mapNodes, setMapNodes] = useState([]);
+
+  // Track loading status
+  const [loading, setLoading] = useState(true);
+
+  // Store API error messages
+  const [error, setError] = useState("");
+
+  // Store the node selected by the user
+  const [selectedNode, setSelectedNode] = useState(null);
+
+  // Fetch existing map nodes when the component loads
+  useEffect(() => {
+    const fetchMapNodes = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        // Call the Admin Backend API
+        const response = await getMapNodes();
+
+        // Store the nodes received from the database
+        setMapNodes(response.data);
+      } catch (error) {
+        console.error("Error fetching map nodes:", error);
+
+        setError(
+          "Failed to load map nodes. Please check the API connection."
+        );
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchMapNodes();
+  }, []);
+
+  // Get nodes belonging to the Ground Floor
+  const groundFloorNodes = mapNodes.filter(
+    (node) => Number(node.floorId) === GROUND_FLOOR_ID
+  );
 
   // Capture clicks using the same coordinate system as navigation
   const handleMapClick = (event) => {
@@ -39,7 +86,7 @@ function MapManagement() {
     point.x = event.clientX;
     point.y = event.clientY;
 
-    // Convert browser coordinates into the 1058 x 1346 map coordinates
+    // Convert browser coordinates into map coordinates
     const svgPoint = point.matrixTransform(
       svg.getScreenCTM().inverse()
     );
@@ -56,11 +103,29 @@ function MapManagement() {
 
     // Save coordinates using the same integer rounding as the kiosk
     setSelectedPoint({
-    x: Math.round(svgPoint.x),
-    y: Math.round(svgPoint.y),
+      x: Math.round(svgPoint.x),
+      y: Math.round(svgPoint.y),
     });
+
+    // Clear previously selected database node
+    setSelectedNode(null);
   };
 
+  // Handle existing node selection
+  const handleNodeClick = (event, node) => {
+
+    // Prevent the parent SVG click handler
+    event.stopPropagation();
+
+    // Select the clicked database node
+    setSelectedNode(node);
+
+    // Disable temporary node placement
+    setPlacementMode(false);
+
+    // Clear temporary coordinate selection
+    setSelectedPoint(null);
+  };
 
   return (
     <div className="technical-section">
@@ -71,7 +136,6 @@ function MapManagement() {
       <p className="dashboard-subtitle">
         Manage mall floor maps and indoor navigation data.
       </p>
-
 
       {/* Floor selection */}
       <div className="map-management-toolbar">
@@ -84,8 +148,9 @@ function MapManagement() {
           onChange={(e) => {
             setSelectedFloor(e.target.value);
 
-            // Clear previous selection when changing floors
+            // Clear previous selections when changing floors
             setSelectedPoint(null);
+            setSelectedNode(null);
             setPlacementMode(false);
           }}
         >
@@ -96,7 +161,6 @@ function MapManagement() {
 
       </div>
 
-
       {/* Ground Floor map */}
       {selectedFloor === "Ground Floor" && (
         <>
@@ -106,11 +170,10 @@ function MapManagement() {
 
             <button
               className="node-placement-button"
-
-              // Enable or disable node placement
               onClick={() => {
                 setPlacementMode((previous) => !previous);
                 setSelectedPoint(null);
+                setSelectedNode(null);
               }}
             >
               {placementMode
@@ -126,7 +189,6 @@ function MapManagement() {
 
           </div>
 
-
           {/* Map container */}
           <div className="floor-map-container">
 
@@ -134,22 +196,17 @@ function MapManagement() {
 
             <div className="map-image-wrapper">
 
-              {/* Use the same outer canvas dimensions as navigation */}
               <svg
                 className="navigation-admin-map"
                 viewBox={`0 0 ${GROUND_FLOOR.width} ${GROUND_FLOOR.height}`}
                 preserveAspectRatio="xMidYMid meet"
-
-                // Capture clicks on the map canvas
                 onClick={handleMapClick}
-
-                // Change cursor when placement mode is enabled
                 style={{
                   cursor: placementMode ? "crosshair" : "default",
                 }}
               >
 
-                {/* Display the floor map using the same method as navigation */}
+                {/* Display the floor map */}
                 <image
                   href={groundFloorMap}
                   x="0"
@@ -160,8 +217,41 @@ function MapManagement() {
                   pointerEvents="none"
                 />
 
+                {/* Display existing Ground Floor nodes */}
+                {!loading && !error && groundFloorNodes.map((node) => (
+                  <g
+                    key={node.id}
+                    onClick={(event) => handleNodeClick(event, node)}
+                    style={{ cursor: "pointer" }}
+                  >
 
-                {/* Display the temporary selected node marker */}
+                    {/* Larger invisible area makes small markers easier to click */}
+                    <circle
+                      cx={node.x}
+                      cy={node.y}
+                      r="14"
+                      fill="transparent"
+                    />
+
+                    {/* Visible node marker */}
+                    <circle
+                      cx={node.x}
+                      cy={node.y}
+                      r={selectedNode?.id === node.id ? 10 : 6}
+                      fill={
+                        selectedNode?.id === node.id
+                          ? "#f97316"
+                          : "#2563eb"
+                      }
+                      stroke="white"
+                      strokeWidth="2"
+                      pointerEvents="none"
+                    />
+
+                  </g>
+                ))}
+
+                {/* Display temporary selected position */}
                 {selectedPoint && (
                   <circle
                     cx={selectedPoint.x}
@@ -170,6 +260,7 @@ function MapManagement() {
                     fill="red"
                     stroke="white"
                     strokeWidth="3"
+                    pointerEvents="none"
                   />
                 )}
 
@@ -179,8 +270,42 @@ function MapManagement() {
 
           </div>
 
+          {/* Display selected node details */}
+          {selectedNode && (
+            <div className="selected-node-details">
 
-          {/* Display selected coordinates */}
+              <h3>Selected Node Details</h3>
+
+              <p>
+                <strong>Node ID:</strong> {selectedNode.id}
+              </p>
+
+              <p>
+                <strong>Node Name:</strong> {selectedNode.name}
+              </p>
+
+              <p>
+                <strong>X Coordinate:</strong> {selectedNode.x}
+              </p>
+
+              <p>
+                <strong>Y Coordinate:</strong> {selectedNode.y}
+              </p>
+
+              <p>
+                <strong>Floor ID:</strong> {selectedNode.floorId}
+              </p>
+
+              <button
+                onClick={() => setSelectedNode(null)}
+              >
+                Clear Selection
+              </button>
+
+            </div>
+          )}
+
+          {/* Display temporary selected coordinates */}
           {selectedPoint && (
             <div className="coordinates-panel">
 
@@ -195,13 +320,90 @@ function MapManagement() {
         </>
       )}
 
-
       {/* Other floors will be implemented later */}
       {selectedFloor !== "Ground Floor" && (
         <p className="map-message">
           Map for {selectedFloor} will be added later.
         </p>
       )}
+
+      {/* Existing Map Nodes List */}
+      <div className="map-nodes-list">
+
+        <h3>Existing Map Nodes</h3>
+
+        {loading && (
+          <p>Loading map nodes...</p>
+        )}
+
+        {error && (
+          <p className="error-message">{error}</p>
+        )}
+
+        {!loading && !error && (
+          <>
+            <p>
+              Total Nodes: <strong>{mapNodes.length}</strong>
+            </p>
+
+            <p>
+              Ground Floor Nodes:{" "}
+              <strong>{groundFloorNodes.length}</strong>
+            </p>
+
+            {mapNodes.length === 0 ? (
+              <p>No map nodes found.</p>
+            ) : (
+              <div className="map-nodes-table-wrapper">
+                <table className="map-nodes-table">
+
+                  <thead>
+                    <tr>
+                      <th>ID</th>
+                      <th>Node Name</th>
+                      <th>X Coordinate</th>
+                      <th>Y Coordinate</th>
+                      <th>Floor ID</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {mapNodes.map((node) => (
+                      <tr
+                        key={node.id}
+                        onClick={() => {
+                          // Select a node from the list
+                          setSelectedNode(node);
+
+                          // Clear temporary placement
+                          setSelectedPoint(null);
+                          setPlacementMode(false);
+
+                          // Show its details only when it belongs to Ground Floor
+                          if (
+                            Number(node.floorId) === GROUND_FLOOR_ID
+                          ) {
+                            setSelectedFloor("Ground Floor");
+                          }
+                        }}
+                        style={{ cursor: "pointer" }}
+                      >
+                        <td>{node.id}</td>
+                        <td>{node.name}</td>
+                        <td>{node.x}</td>
+                        <td>{node.y}</td>
+                        <td>{node.floorId}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+
+                </table>
+              </div>
+            )}
+          </>
+        )}
+
+      </div>
 
     </div>
   );

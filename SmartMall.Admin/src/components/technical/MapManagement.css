@@ -118,3 +118,93 @@
   height: auto;
   background: white;
 }
+
+
+/* Map display size */
+.map-image-wrapper {
+  width: 100%;
+  max-width: 650px;
+  margin: 0 auto;
+}
+
+.navigation-admin-map {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: white;
+}
+
+/* Existing map nodes section */
+.map-nodes-list {
+  margin-top: 25px;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+}
+
+/* Table wrapper */
+.map-nodes-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Nodes table */
+.map-nodes-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.map-nodes-table th,
+.map-nodes-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.map-nodes-table th {
+  background: #f3f4f6;
+  font-weight: 600;
+}
+
+.map-nodes-table tr:hover {
+  background: #f9fafb;
+}
+
+/* API error message */
+.error-message {
+  color: #dc2626;
+}
+
+
+
+/* Selected node details panel */
+.selected-node-details {
+  margin-top: 20px;
+  padding: 20px;
+  background: white;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+}
+
+.selected-node-details h3 {
+  margin-bottom: 15px;
+}
+
+.selected-node-details p {
+  margin: 8px 0;
+}
+
+.selected-node-details button {
+  margin-top: 12px;
+  padding: 9px 18px;
+  border: none;
+  border-radius: 6px;
+  background: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+.selected-node-details button:hover {
+  background: #1d4ed8;
+}
