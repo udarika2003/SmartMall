@@ -142,5 +142,40 @@ namespace SmartMall.Admin.API.Controllers
             }
         }
 
+        // DELETE: api/technical/map-management/nodes/{id}
+        // Forwards the delete request to the Main API.
+        [HttpDelete("nodes/{id}")]
+        public async Task<IActionResult> DeleteMapNode(int id)
+        {
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                // Send the delete request to the Main API.
+                var response = await client.DeleteAsync(
+                    $"internal/admin/map/nodes/{id}");
+
+                // Read the response returned by the Main API.
+                var responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                // Return the Main API response to the frontend.
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    Content = responseBody,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, new
+                {
+                    message = "Could not connect to Main API."
+                });
+            }
+        }
+
     }
 }

@@ -17,3 +17,7 @@ export const createMapNode = (nodeData) =>
 // Update an existing map node
 export const updateMapNode = (id, nodeData) =>
     api.put(`/technical/map-management/nodes/${id}`, nodeData);
+
+// Delete an existing map node
+export const deleteMapNode = (id) =>
+    api.delete(`/technical/map-management/nodes/${id}`);

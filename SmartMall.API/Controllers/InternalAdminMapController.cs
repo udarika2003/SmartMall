@@ -176,5 +176,51 @@ namespace SmartMall.API.Controllers
             });
         }
 
+        // DELETE: internal/admin/map/nodes/{id}
+        // Deletes an existing map node if it has no connected edges.
+        [HttpDelete("nodes/{id}")]
+        public async Task<IActionResult> DeleteMapNode(int id)
+        {
+            // Find the node that needs to be deleted.
+            var existingNode = await _context.MapNodes
+                .FirstOrDefaultAsync(node => node.Id == id);
+
+            // Check whether the requested node exists.
+            if (existingNode == null)
+            {
+                return NotFound(new
+                {
+                    message = "Map node not found."
+                });
+            }
+
+            // Check whether this node is connected to any map edges.
+            var hasConnectedEdges = await _context.MapEdges
+                .AnyAsync(edge =>
+                    edge.StartNodeId == id ||
+                    edge.EndNodeId == id);
+
+            // Prevent deletion if connected edges exist.
+            if (hasConnectedEdges)
+            {
+                return Conflict(new
+                {
+                    message = "This node cannot be deleted because it is connected to existing map edges. Remove its connected edges first."
+                });
+            }
+
+            // Remove the node from the database.
+            _context.MapNodes.Remove(existingNode);
+
+            // Save the deletion.
+            await _context.SaveChangesAsync();
+
+            // Return a success response.
+            return Ok(new
+            {
+                message = "Map node deleted successfully."
+            });
+        }
+
     }
 }

@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import {
   getMapNodes,
   createMapNode,
-  updateMapNode
+  updateMapNode,
+  deleteMapNode
 } from "../../services/mapService";
 
 // Import the same Ground Floor SVG used by Web Navigation
@@ -62,6 +63,9 @@ function MapManagement() {
 
   // Track the update request status
   const [updatingNode, setUpdatingNode] = useState(false);
+
+  // Track the delete request status
+  const [deletingNode, setDeletingNode] = useState(false);
 
   // Fetch existing map nodes when the component loads
   useEffect(() => {
@@ -277,6 +281,53 @@ const handleUpdateNode = async () => {
 
   } finally {
     setUpdatingNode(false);
+  }
+};
+
+// Delete the selected map node
+const handleDeleteNode = async () => {
+
+  // Check whether a node is selected
+  if (!selectedNode) return;
+
+  // Ask for confirmation before deleting
+  const confirmed = window.confirm(
+    `Are you sure you want to delete "${selectedNode.name}"?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    setDeletingNode(true);
+    setError("");
+
+    // Send delete request to the Admin API
+    await deleteMapNode(selectedNode.id);
+
+    // Remove the deleted node from frontend state
+    setMapNodes((previousNodes) =>
+      previousNodes.filter(
+        (node) => node.id !== selectedNode.id
+      )
+    );
+
+    // Clear selected node details
+    setSelectedNode(null);
+
+    setEditMode(false);
+
+    alert("Map node deleted successfully!");
+
+  } catch (error) {
+    console.error("Error deleting map node:", error);
+
+    setError(
+      error.response?.data?.message ||
+      "Failed to delete map node. Please try again."
+    );
+
+  } finally {
+    setDeletingNode(false);
   }
 };
 
@@ -547,6 +598,14 @@ const handleUpdateNode = async () => {
                   </button>
 
                   <button
+                    onClick={handleDeleteNode}
+                    disabled={deletingNode || updatingNode}
+                    className="delete-node-button"
+                  >
+                    {deletingNode ? "Deleting..." : "Delete Node"}
+                  </button>
+
+                  <button
                     onClick={() => setSelectedNode(null)}
                   >
                     Clear Selection
@@ -593,6 +652,8 @@ const handleUpdateNode = async () => {
               >
                 {savingNode ? "Saving..." : "Save Node"}
               </button>
+
+              
 
               {/* Cancel node creation */}
               <button

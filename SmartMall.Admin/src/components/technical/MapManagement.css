@@ -208,3 +208,24 @@
 .selected-node-details button:hover {
   background: #1d4ed8;
 }
+
+/* Delete Map Node button */
+.delete-node-button {
+  background-color: #dc2626;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  margin-left: 8px;
+  font-weight: 500;
+}
+
+.delete-node-button:hover {
+  background-color: #b91c1c;
+}
+
+.delete-node-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
