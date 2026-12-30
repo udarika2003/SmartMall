@@ -104,5 +104,43 @@ namespace SmartMall.Admin.API.Controllers
             }
         }
 
+        // PUT: api/technical/map-management/nodes/{id}
+        // Forwards the update request to the Main API.
+        [HttpPut("nodes/{id}")]
+        public async Task<IActionResult> UpdateMapNode(
+            int id,
+            [FromBody] UpdateMapNodeRequest request)
+        {
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                // Forward the updated node information to the Main API.
+                var response = await client.PutAsJsonAsync(
+                    $"internal/admin/map/nodes/{id}",
+                    request);
+
+                // Read the response returned by the Main API.
+                var responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                // Return the Main API response to the frontend.
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    Content = responseBody,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, new
+                {
+                    message = "Could not connect to Main API."
+                });
+            }
+        }
+
     }
 }

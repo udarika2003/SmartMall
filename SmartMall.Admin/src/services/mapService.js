@@ -13,3 +13,7 @@ export const getMapNodes = () =>
 // Create a new map node
 export const createMapNode = (nodeData) =>
     api.post('/technical/map-management/nodes', nodeData)
+
+// Update an existing map node
+export const updateMapNode = (id, nodeData) =>
+    api.put(`/technical/map-management/nodes/${id}`, nodeData);

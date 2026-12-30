@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import {
   getMapNodes,
-  createMapNode
+  createMapNode,
+  updateMapNode
 } from "../../services/mapService";
 
 // Import the same Ground Floor SVG used by Web Navigation
@@ -48,6 +49,19 @@ function MapManagement() {
 
   // Track whether a node is currently being saved
   const [savingNode, setSavingNode] = useState(false);
+
+  // Control whether the selected node is being edited
+  const [editMode, setEditMode] = useState(false);
+
+  // Store the updated node information
+  const [editNodeData, setEditNodeData] = useState({
+    name: "",
+    x: "",
+    y: ""
+  });
+
+  // Track the update request status
+  const [updatingNode, setUpdatingNode] = useState(false);
 
   // Fetch existing map nodes when the component loads
   useEffect(() => {
@@ -175,6 +189,94 @@ const handleSaveNode = async () => {
 
   } finally {
     setSavingNode(false);
+  }
+};
+
+// Enable editing for the selected node
+const handleEditNode = () => {
+
+  if (!selectedNode) return;
+
+  // Load existing node details into the edit form
+  setEditNodeData({
+    name: selectedNode.name,
+    x: selectedNode.x,
+    y: selectedNode.y
+  });
+
+  setEditMode(true);
+  setError("");
+};
+
+
+// Update the selected node in the database
+const handleUpdateNode = async () => {
+
+  if (!selectedNode) return;
+
+  // Validate node name
+  if (!editNodeData.name.trim()) {
+    setError("Node name is required.");
+    return;
+  }
+
+  // Validate coordinates
+  const x = Number(editNodeData.x);
+  const y = Number(editNodeData.y);
+
+  if (
+    !Number.isFinite(x) ||
+    !Number.isFinite(y) ||
+    x < 0 || x > GROUND_FLOOR.width ||
+    y < 0 || y > GROUND_FLOOR.height
+  ) {
+    setError("Please enter valid map coordinates.");
+    return;
+  }
+
+  try {
+    setUpdatingNode(true);
+    setError("");
+
+    // Prepare updated node information
+    const nodeData = {
+      name: editNodeData.name.trim(),
+      x,
+      y
+    };
+
+    // Send update request to the Admin API
+    const response = await updateMapNode(
+      selectedNode.id,
+      nodeData
+    );
+
+    // Update the node in the frontend state
+    setMapNodes((previousNodes) =>
+      previousNodes.map((node) =>
+        node.id === selectedNode.id
+          ? response.data
+          : node
+      )
+    );
+
+    // Update selected node details
+    setSelectedNode(response.data);
+
+    setEditMode(false);
+
+    alert("Map node updated successfully!");
+
+  } catch (error) {
+    console.error("Error updating map node:", error);
+
+    setError(
+      error.response?.data?.message ||
+      "Failed to update map node."
+    );
+
+  } finally {
+    setUpdatingNode(false);
   }
 };
 
@@ -341,33 +443,116 @@ const handleSaveNode = async () => {
           {selectedNode && (
             <div className="selected-node-details">
 
-              <h3>Selected Node Details</h3>
+              <h3>
+                {editMode ? "Edit Map Node" : "Selected Node Details"}
+              </h3>
 
               <p>
                 <strong>Node ID:</strong> {selectedNode.id}
               </p>
 
-              <p>
-                <strong>Node Name:</strong> {selectedNode.name}
-              </p>
+              {editMode ? (
+                <>
+                  {/* Edit node name */}
+                  <div>
+                    <label>Node Name:</label>
 
-              <p>
-                <strong>X Coordinate:</strong> {selectedNode.x}
-              </p>
+                    <input
+                      type="text"
+                      value={editNodeData.name}
+                      onChange={(e) =>
+                        setEditNodeData({
+                          ...editNodeData,
+                          name: e.target.value
+                        })
+                      }
+                    />
+                  </div>
 
-              <p>
-                <strong>Y Coordinate:</strong> {selectedNode.y}
-              </p>
+                  {/* Edit X coordinate */}
+                  <div>
+                    <label>X Coordinate:</label>
 
-              <p>
-                <strong>Floor ID:</strong> {selectedNode.floorId}
-              </p>
+                    <input
+                      type="number"
+                      min="0"
+                      max={GROUND_FLOOR.width}
+                      value={editNodeData.x}
+                      onChange={(e) =>
+                        setEditNodeData({
+                          ...editNodeData,
+                          x: e.target.value
+                        })
+                      }
+                    />
+                  </div>
 
-              <button
-                onClick={() => setSelectedNode(null)}
-              >
-                Clear Selection
-              </button>
+                  {/* Edit Y coordinate */}
+                  <div>
+                    <label>Y Coordinate:</label>
+
+                    <input
+                      type="number"
+                      min="0"
+                      max={GROUND_FLOOR.height}
+                      value={editNodeData.y}
+                      onChange={(e) =>
+                        setEditNodeData({
+                          ...editNodeData,
+                          y: e.target.value
+                        })
+                      }
+                    />
+                  </div>
+
+                  <button
+                    onClick={handleUpdateNode}
+                    disabled={updatingNode}
+                  >
+                    {updatingNode ? "Updating..." : "Save Changes"}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setEditMode(false);
+                      setError("");
+                    }}
+                    disabled={updatingNode}
+                  >
+                    Cancel
+                  </button>
+                </>
+              ) : (
+                <>
+                  <p>
+                    <strong>Node Name:</strong> {selectedNode.name}
+                  </p>
+
+                  <p>
+                    <strong>X Coordinate:</strong> {selectedNode.x}
+                  </p>
+
+                  <p>
+                    <strong>Y Coordinate:</strong> {selectedNode.y}
+                  </p>
+
+                  <p>
+                    <strong>Floor ID:</strong> {selectedNode.floorId}
+                  </p>
+
+                  <button
+                    onClick={handleEditNode}
+                  >
+                    Edit Node
+                  </button>
+
+                  <button
+                    onClick={() => setSelectedNode(null)}
+                  >
+                    Clear Selection
+                  </button>
+                </>
+              )}
 
             </div>
           )}
@@ -481,6 +666,9 @@ const handleSaveNode = async () => {
                         onClick={() => {
                           // Select a node from the list
                           setSelectedNode(node);
+
+                          setEditMode(false);
+                          setError("");
 
                           // Clear temporary placement
                           setSelectedPoint(null);

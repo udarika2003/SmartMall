@@ -6,6 +6,8 @@ using SmartMall.API.Data;
 using SmartMall.API.DTOs.Map;
 using SmartMall.API.Models;
 
+
+
 namespace SmartMall.API.Controllers
 {
     // Handles internal map management requests
@@ -112,6 +114,66 @@ namespace SmartMall.API.Controllers
                     newNode.Y,
                     newNode.FloorId
                 });
+        }
+
+        // PUT: internal/admin/map/nodes/{id}
+        // Updates an existing map node.
+        [HttpPut("nodes/{id}")]
+        public async Task<IActionResult> UpdateMapNode(
+            int id,
+            [FromBody] UpdateMapNodeRequest request)
+        {
+            // Validate the node name.
+            if (string.IsNullOrWhiteSpace(request.Name))
+            {
+                return BadRequest(new
+                {
+                    message = "Node name is required."
+                });
+            }
+
+            // Validate map coordinates.
+            if (!double.IsFinite(request.X) ||
+                !double.IsFinite(request.Y) ||
+                request.X < 0 || request.X > 1058 ||
+                request.Y < 0 || request.Y > 1346)
+            {
+                return BadRequest(new
+                {
+                    message = "Invalid map coordinates."
+                });
+            }
+
+            // Find the existing node in the database.
+            var existingNode = await _context.MapNodes
+                .FirstOrDefaultAsync(node => node.Id == id);
+
+            // Check whether the node exists.
+            if (existingNode == null)
+            {
+                return NotFound(new
+                {
+                    message = "Map node not found."
+                });
+            }
+
+            // Update the existing node information.
+            existingNode.Name = request.Name.Trim();
+            existingNode.X = request.X;
+            existingNode.Y = request.Y;
+
+            // Save changes to the database.
+            await _context.SaveChangesAsync();
+
+            // Return the updated node information.
+            return Ok(new
+            {
+                existingNode.Id,
+                existingNode.Name,
+                existingNode.X,
+                existingNode.Y,
+                existingNode.FloorId
+            });
         }
 
     }
