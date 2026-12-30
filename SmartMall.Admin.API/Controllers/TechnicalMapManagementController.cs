@@ -2,6 +2,9 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
+using SmartMall.Admin.API.DTOs.Map;
+using System.Net.Http.Json;
+
 namespace SmartMall.Admin.API.Controllers
 {
     // Handles map management requests from the Admin Panel.
@@ -58,5 +61,48 @@ namespace SmartMall.Admin.API.Controllers
                 });
             }
         }
+
+
+        // POST: api/technical/map-management/nodes
+        // Forwards a new map node request to the Main API.
+        [HttpPost("nodes")]
+        public async Task<IActionResult> CreateMapNode(
+            [FromBody] CreateMapNodeRequest request)
+        {
+            // Create the configured Main API HTTP client.
+            // The existing signing handler adds the HMAC headers.
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                // Forward the node details to the Main API.
+                var response = await client.PostAsJsonAsync(
+                    "internal/admin/map/nodes",
+                    request
+                );
+
+                // Read the response from the Main API.
+                var responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                // Return the original Main API status and response.
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    Content = responseBody,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                // Return an error if the Main API cannot be reached.
+                return StatusCode(502, new
+                {
+                    message = "Could not connect to Main API."
+                });
+            }
+        }
+
     }
 }

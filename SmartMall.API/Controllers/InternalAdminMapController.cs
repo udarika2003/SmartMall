@@ -3,6 +3,9 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SmartMall.API.Data;
 
+using SmartMall.API.DTOs.Map;
+using SmartMall.API.Models;
+
 namespace SmartMall.API.Controllers
 {
     // Handles internal map management requests
@@ -40,5 +43,76 @@ namespace SmartMall.API.Controllers
             // Return the existing map node information.
             return Ok(nodes);
         }
+
+        // POST: internal/admin/map/nodes
+        // Creates a new map node in the database.
+        [HttpPost("nodes")]
+        public async Task<IActionResult> CreateMapNode(
+            [FromBody] CreateMapNodeRequest request)
+        {
+            // Validate the node name.
+            if (string.IsNullOrWhiteSpace(request.Name))
+            {
+                return BadRequest(new
+                {
+                    message = "Node name is required."
+                });
+            }
+
+            // Validate map coordinates.
+            if (!double.IsFinite(request.X) ||
+                !double.IsFinite(request.Y) ||
+                request.X < 0 ||
+                request.X > 1058 ||
+                request.Y < 0 ||
+                request.Y > 1346)
+            {
+                return BadRequest(new
+                {
+                    message = "Invalid map coordinates."
+                });
+            }
+
+            // Check whether the selected floor exists.
+            var floorExists = await _context.Floors
+                .AnyAsync(floor => floor.Id == request.FloorId);
+
+            if (!floorExists)
+            {
+                return BadRequest(new
+                {
+                    message = "Selected floor does not exist."
+                });
+            }
+
+            // Create a new MapNode object.
+            var newNode = new MapNode
+            {
+                Name = request.Name.Trim(),
+                X = request.X,
+                Y = request.Y,
+                FloorId = request.FloorId
+            };
+
+            // Add the new node to the database context.
+            _context.MapNodes.Add(newNode);
+
+            // Save the new node to Supabase PostgreSQL.
+            await _context.SaveChangesAsync();
+
+            // Return the newly created node.
+            return CreatedAtAction(
+                nameof(GetMapNodes),
+                new { id = newNode.Id },
+                new
+                {
+                    newNode.Id,
+                    newNode.Name,
+                    newNode.X,
+                    newNode.Y,
+                    newNode.FloorId
+                });
+        }
+
     }
 }

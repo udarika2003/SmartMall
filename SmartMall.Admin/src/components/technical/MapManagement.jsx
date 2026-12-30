@@ -1,6 +1,9 @@
 
 import { useEffect, useState } from "react";
-import { getMapNodes } from "../../services/mapService";
+import {
+  getMapNodes,
+  createMapNode
+} from "../../services/mapService";
 
 // Import the same Ground Floor SVG used by Web Navigation
 import groundFloorMap from "../../assets/maps/FLOOR_DEMARCATE_-_GROUND_FLOOR.svg";
@@ -39,6 +42,12 @@ function MapManagement() {
 
   // Store the node selected by the user
   const [selectedNode, setSelectedNode] = useState(null);
+
+  // Store the name entered for the new node
+  const [nodeName, setNodeName] = useState("");
+
+  // Track whether a node is currently being saved
+  const [savingNode, setSavingNode] = useState(false);
 
   // Fetch existing map nodes when the component loads
   useEffect(() => {
@@ -109,7 +118,65 @@ function MapManagement() {
 
     // Clear previously selected database node
     setSelectedNode(null);
+    setNodeName("");
+    setError("");
   };
+
+  // Save a new map node to the database
+const handleSaveNode = async () => {
+
+  // Validate the node name
+  if (!nodeName.trim()) {
+    setError("Please enter a node name.");
+    return;
+  }
+
+  // A map position must be selected first
+  if (!selectedPoint) {
+    setError("Please select a position on the map.");
+    return;
+  }
+
+  try {
+    setSavingNode(true);
+    setError("");
+
+    // Prepare the data required by the API
+    const nodeData = {
+      name: nodeName.trim(),
+      x: selectedPoint.x,
+      y: selectedPoint.y,
+      floorId: GROUND_FLOOR_ID
+    };
+
+    // Send the new node to the Admin API
+    const response = await createMapNode(nodeData);
+
+    // Add the newly created node to the existing list
+    setMapNodes((previousNodes) => [
+      ...previousNodes,
+      response.data
+    ]);
+
+    // Clear the temporary form and selection
+    setNodeName("");
+    setSelectedPoint(null);
+    setPlacementMode(false);
+
+    alert("Map node created successfully!");
+
+  } catch (error) {
+    console.error("Error creating map node:", error);
+
+    setError(
+      error.response?.data?.message ||
+      "Failed to create map node. Please try again."
+    );
+
+  } finally {
+    setSavingNode(false);
+  }
+};
 
   // Handle existing node selection
   const handleNodeClick = (event, node) => {
@@ -304,15 +371,55 @@ function MapManagement() {
 
             </div>
           )}
-
-          {/* Display temporary selected coordinates */}
+          {/* Add new map node form */}
           {selectedPoint && (
             <div className="coordinates-panel">
 
-              <h3>Selected Node Position</h3>
+              <h3>Add New Map Node</h3>
 
-              <p>X Coordinate: {selectedPoint.x}</p>
-              <p>Y Coordinate: {selectedPoint.y}</p>
+              {/* Display selected map coordinates */}
+              <p>
+                X Coordinate: {selectedPoint.x}
+              </p>
+
+              <p>
+                Y Coordinate: {selectedPoint.y}
+              </p>
+
+              {/* Enter the node name */}
+              <div>
+                <label htmlFor="node-name">
+                  Node Name:
+                </label>
+
+                <input
+                  id="node-name"
+                  type="text"
+                  value={nodeName}
+                  onChange={(e) => setNodeName(e.target.value)}
+                  placeholder="Enter node name"
+                />
+              </div>
+
+              {/* Save the new node */}
+              <button
+                onClick={handleSaveNode}
+                disabled={savingNode}
+              >
+                {savingNode ? "Saving..." : "Save Node"}
+              </button>
+
+              {/* Cancel node creation */}
+              <button
+                onClick={() => {
+                  setSelectedPoint(null);
+                  setNodeName("");
+                  setError("");
+                }}
+                disabled={savingNode}
+              >
+                Cancel
+              </button>
 
             </div>
           )}
