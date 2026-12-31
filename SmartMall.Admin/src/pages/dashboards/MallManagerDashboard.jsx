@@ -1,5 +1,8 @@
+
+
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
+import '../../styles/OwnerDashboard.css'
 
 function MallManagerDashboard({ admin, onNavigate }) {
   const permissions = admin?.permissions || []
@@ -116,104 +119,171 @@ function MallManagerDashboard({ admin, onNavigate }) {
     hasPermission(module.viewPermission)
   )
 
+  const statistics = [
+    {
+      title: 'Total Shops',
+      value: stats.totalShops,
+      icon: '🏬',
+      color: 'blue',
+      description: 'Registered mall shops',
+    },
+    {
+      title: 'Dining Outlets',
+      value: stats.diningOutlets,
+      icon: '🍽️',
+      color: 'green',
+      description: 'Food and dining outlets',
+    },
+    {
+      title: 'Entertainment Facilities',
+      value: stats.entertainmentFacilities,
+      icon: '🎮',
+      color: 'orange',
+      description: 'Entertainment locations',
+    },
+    {
+      title: 'Total Facilities',
+      value: stats.totalFacilities,
+      icon: '🏢',
+      color: 'purple',
+      description: 'Available mall facilities',
+    },
+  ]
+
   return (
-    <main className="dashboard-content mall-manager-dashboard">
-      <h1 className="dashboard-title">
-        Mall Manager Dashboard
-      </h1>
+    <main className="dashboard-content owner-dashboard">
 
-      <p className="dashboard-subtitle">
-        Welcome, {admin?.fullName || 'Mall Manager'}.
-        Manage SmartMall's daily operations.
-      </p>
+      {/* Welcome Banner */}
+      <section className="owner-welcome">
+        <div>
+          <span className="owner-welcome-label">
+            SMARTMALL OPERATIONS
+          </span>
 
-      <div className="dashboard-stats">
-        <div className="stat-card">
-          <h3>Total Shops</h3>
-          <h2>
-            {loading ? 'Loading...' : stats.totalShops ?? 0}
-          </h2>
+          <h1>Mall Manager Dashboard</h1>
+
+          <p>
+            Welcome, {admin?.fullName || 'Mall Manager'}!
+            Manage SmartMall's daily operations.
+          </p>
         </div>
 
-        <div className="stat-card">
-          <h3>Dining Outlets</h3>
-          <h2>
-            {loading ? 'Loading...' : stats.diningOutlets ?? 0}
-          </h2>
+        <div className="owner-welcome-icon">
+          🏙️
+        </div>
+      </section>
+
+      {/* Dashboard Overview */}
+      <section className="owner-stat-section">
+
+        <div className="owner-section-heading">
+          <div>
+            <h2>Dashboard Overview</h2>
+            <p>
+              Monitor your mall operations at a glance.
+            </p>
+          </div>
         </div>
 
-        <div className="stat-card">
-          <h3>Entertainment Facilities</h3>
-          <h2>
-            {loading ? 'Loading...' : stats.entertainmentFacilities ?? 0}
-          </h2>
-        </div>
+        {error && (
+          <div className="owner-error">
+            ⚠️ {error}
+          </div>
+        )}
 
-        <div className="stat-card">
-          <h3>Total Facilities</h3>
-          <h2>
-            {loading ? 'Loading...' : stats.totalFacilities ?? 0}
-          </h2>
-        </div>
+        <div className="owner-stat-grid">
+          {statistics.map((item) => (
+            <div
+              className={`owner-stat-card owner-stat-${item.color}`}
+              key={item.title}
+            >
+              <div className="owner-stat-top">
+                <div className="owner-stat-icon">
+                  {item.icon}
+                </div>
 
-        <div className="stat-card">
-          <h3>Operational Issues</h3>
-          <h2>--</h2>
-        </div>
-      </div>
-
-      {error && (
-        <p className="dashboard-subtitle" style={{ color: 'red' }}>
-          {error}
-        </p>
-      )}
-
-      <h2 className="activity-heading">
-        Mall Operations
-      </h2>
-
-      {visibleModules.length > 0 ? (
-        <div className="shops-grid">
-          {visibleModules.map((module) => {
-            const canManage = hasPermission(
-              module.managePermission
-            )
-
-            return (
-              <button
-                type="button"
-                className={`mall-module-card mall-module-${module.style}`}
-                key={module.title}
-                onClick={() => onNavigate?.(module.page)}
-              >
-                <span className="mall-module-icon">
-                  {module.icon}
+                <span className="owner-stat-label">
+                  {item.title}
                 </span>
+              </div>
 
-                <span className="mall-module-title">
-                  {module.title}
-                </span>
+              <h2>
+                {loading ? '...' : item.value ?? 0}
+              </h2>
 
-                <span className="mall-module-description">
-                  {module.description}
-                </span>
-
-                <span className="mall-module-access">
-                  {canManage ? 'View & Manage' : 'View Only'}
-                </span>
-
-                <span className="mall-module-arrow">
-                  Open Module →
-                </span>
-              </button>
-            )
-          })}
+              <p>{item.description}</p>
+            </div>
+          ))}
         </div>
-      ) : (
-        <p className="dashboard-subtitle">
-          No mall operation modules are assigned to your account.
-        </p>
-      )}
+      </section>
+
+      {/* Mall Operations */}
+      <section className="owner-activities-section">
+
+        <div className="owner-section-heading">
+          <div>
+            <h2>Mall Operations</h2>
+            <p>
+              Access and manage your assigned mall modules.
+            </p>
+          </div>
+
+          <span className="owner-activity-count">
+            {visibleModules.length} Modules
+          </span>
+        </div>
+
+        {visibleModules.length > 0 ? (
+          <div className="shops-grid">
+
+            {visibleModules.map((module) => {
+              const canManage = hasPermission(
+                module.managePermission
+              )
+
+              return (
+                <button
+                  type="button"
+                  className={`mall-module-card mall-module-${module.style}`}
+                  key={module.title}
+                  onClick={() => onNavigate?.(module.page)}
+                >
+                  <span className="mall-module-icon">
+                    {module.icon}
+                  </span>
+
+                  <span className="mall-module-title">
+                    {module.title}
+                  </span>
+
+                  <span className="mall-module-description">
+                    {module.description}
+                  </span>
+
+                  <span className="mall-module-access">
+                    {canManage ? 'View & Manage' : 'View Only'}
+                  </span>
+
+                  <span className="mall-module-arrow">
+                    Open Module →
+                  </span>
+                </button>
+              )
+            })}
+
+          </div>
+        ) : (
+          <div className="owner-empty">
+            <span>📂</span>
+            <h3>No modules available</h3>
+            <p>
+              No mall operation modules are assigned to your account.
+            </p>
+          </div>
+        )}
+
+      </section>
+
     </main>
   )
 }

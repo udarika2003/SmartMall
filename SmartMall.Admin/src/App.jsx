@@ -1,4 +1,5 @@
 
+
 import { useState } from 'react'
 import api from './services/api'
 
@@ -37,6 +38,7 @@ function App() {
   const [password, setPassword] = useState('')
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [showPassword, setShowPassword] = useState(false)
 
   const [admin, setAdmin] = useState(() => {
     const savedAdmin = sessionStorage.getItem('adminUser')
@@ -98,6 +100,7 @@ function App() {
     setEmail('')
     setPassword('')
     setError('')
+    setShowPassword(false)
     setActivePage('Dashboard')
   }
 
@@ -148,10 +151,9 @@ function App() {
   const canViewManagerAudit =
     isMallManager && hasPermission('audit.view')
 
-    // Owner Mall Information access
-   const canViewMallInformation = isMallOwner
-
-   const canViewMallAnalytics = isMallOwner
+  // Owner Mall Information access
+  const canViewMallInformation = isMallOwner
+  const canViewMallAnalytics = isMallOwner
 
   const getDashboard = () => {
     const userRoles = (admin?.roles || []).map(role =>
@@ -164,7 +166,12 @@ function App() {
 
     switch (selectedRole) {
       case 'mallowner':
-        return <OwnerDashboard admin={admin} />
+        return (
+          <OwnerDashboard
+            admin={admin}
+            onNavigate={setActivePage}
+          />
+        )
 
       case 'mallmanager':
         return (
@@ -199,11 +206,11 @@ function App() {
     }
   }
 
+  // Logged-in admin application
   if (admin) {
     return (
       <div className="app-layout">
 
-        {/* Header */}
         <header className="dashboard-header">
           <div className="header-brand">
             <div className="brand-icon">S</div>
@@ -225,7 +232,6 @@ function App() {
           </div>
         </header>
 
-        {/* Navigation */}
         <div className="dashboard-navigation">
 
           <button
@@ -235,7 +241,6 @@ function App() {
             Dashboard
           </button>
 
-          {/* Owner only */}
           {canViewAdminManagement && (
             <button
               onClick={() => setActivePage('Admin Management')}
@@ -247,31 +252,28 @@ function App() {
             </button>
           )}
 
-          {/* Mall Information - Owner only */}
-{canViewMallInformation && (
-  <button
-    onClick={() => setActivePage('Mall Information')}
-    className={
-      activePage === 'Mall Information' ? 'active' : ''
-    }
-  >
-    Mall Information
-  </button>
-)}
+          {canViewMallInformation && (
+            <button
+              onClick={() => setActivePage('Mall Information')}
+              className={
+                activePage === 'Mall Information' ? 'active' : ''
+              }
+            >
+              Mall Information
+            </button>
+          )}
 
-{/* Mall Performance Analytics - Owner only */}
-{canViewMallAnalytics && (
-  <button
-    onClick={() => setActivePage('Mall Performance Analytics')}
-    className={
-      activePage === 'Mall Performance Analytics' ? 'active' : ''
-    }
-  >
-    Mall Performance Analytics
-  </button>
-)}
+          {canViewMallAnalytics && (
+            <button
+              onClick={() => setActivePage('Mall Performance Analytics')}
+              className={
+                activePage === 'Mall Performance Analytics' ? 'active' : ''
+              }
+            >
+              Mall Performance Analytics
+            </button>
+          )}
 
-          {/* Mall Manager only */}
           {canViewShops && (
             <button
               onClick={() => setActivePage('Shops Management')}
@@ -328,7 +330,6 @@ function App() {
             </button>
           )}
 
-          {/* Audit Logs - Owner and Mall Manager */}
           {(canViewOwnerAudit || canViewManagerAudit) && (
             <button
               onClick={() =>
@@ -349,45 +350,28 @@ function App() {
 
         </div>
 
-        {/* Dashboard */}
         {activePage === 'Dashboard' && getDashboard()}
 
-        {/* Owner pages */}
         {activePage === 'Admin Management' &&
-          canViewAdminManagement && (
-            <AdminManagement />
-          )}
+          canViewAdminManagement && <AdminManagement />}
 
-          {activePage === 'Mall Information' &&
-  canViewMallInformation && (
-    <MallInformation />
-  )}
-  {/* Mall Performance Analytics - Owner only */}
-{activePage === 'Mall Performance Analytics' &&
-  canViewMallAnalytics && (
-    <MallPerformanceAnalytics />
-  )}
+        {activePage === 'Mall Information' &&
+          canViewMallInformation && <MallInformation />}
+
+        {activePage === 'Mall Performance Analytics' &&
+          canViewMallAnalytics && <MallPerformanceAnalytics />}
 
         {activePage === 'Owner Audit Logs' &&
-          canViewOwnerAudit && (
-            <AuditLogs ownerView={true} />
-          )}
+          canViewOwnerAudit && <AuditLogs ownerView={true} />}
 
-        {/* Mall Manager pages */}
         {activePage === 'Shops Management' &&
-          canViewShops && (
-            <ShopsManagement />
-          )}
+          canViewShops && <ShopsManagement />}
 
         {activePage === 'Food & Dining' &&
-          canViewDining && (
-            <FoodDiningManagement />
-          )}
+          canViewDining && <FoodDiningManagement />}
 
         {activePage === 'Entertainment' &&
-          canViewEntertainment && (
-            <EntertainmentManagement />
-          )}
+          canViewEntertainment && <EntertainmentManagement />}
 
         {activePage === 'Promotions' &&
           canViewPromotions && (
@@ -397,78 +381,291 @@ function App() {
           )}
 
         {activePage === 'Categories' &&
-          canViewCategories && (
-            <CategoryManagement />
-          )}
+          canViewCategories && <CategoryManagement />}
 
         {activePage === 'Facilities' &&
-          canViewFacilities && (
-            <FacilitiesManagement />
-          )}
+          canViewFacilities && <FacilitiesManagement />}
 
         {activePage === 'Audit Logs' &&
-          canViewManagerAudit && (
-            <AuditLogs />
-          )}
+          canViewManagerAudit && <AuditLogs />}
 
       </div>
     )
   }
 
-  // Login page
+  // Premium SmartMall Login Page
   return (
-    <div className="login-container">
-      <div className="login-card">
+    <main className="login-shell">
 
-        <div className="brand">
-          <div className="login-brand-icon">S</div>
-          <h1>SmartMall</h1>
-          <p>Administration Portal</p>
+      {/* Left branding panel */}
+      <section className="login-showcase">
+
+        <div className="showcase-top">
+          <div className="showcase-logo">S</div>
+          <span>SmartMall</span>
         </div>
 
-        <div className="login-heading">
-          <h2>Welcome back</h2>
-          <p>Sign in to manage your mall operations.</p>
+        <div className="showcase-content">
+          <span className="showcase-tag">
+            <span className="tag-dot"></span>
+            SMART MALL MANAGEMENT
+          </span>
+
+          <h1>
+            Manage your mall.
+            <br />
+            <span>Smarter than ever.</span>
+          </h1>
+
+          <p className="showcase-description">
+            One intelligent platform to manage mall operations,
+            discover insights and create better experiences.
+          </p>
+
+          {/* Decorative mall illustration */}
+          <div className="mall-illustration" aria-hidden="true">
+            <div className="illustration-sun"></div>
+            <div className="illustration-cloud cloud-one"></div>
+            <div className="illustration-cloud cloud-two"></div>
+
+            <div className="mall-building">
+              <div className="mall-roof"></div>
+              <div className="mall-sign">
+                <span className="mall-sign-mark">S</span>
+                SMARTMALL
+              </div>
+
+              <div className="mall-windows">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
+
+              <div className="mall-entrance">
+                <span></span>
+                <span></span>
+              </div>
+            </div>
+
+            <div className="illustration-ground"></div>
+            <div className="illustration-plant plant-left">✦</div>
+            <div className="illustration-plant plant-right">✦</div>
+          </div>
+
+          <div className="showcase-features">
+            <div className="showcase-feature">
+              <span className="feature-check">✓</span>
+              <span>Centralized mall operations</span>
+            </div>
+
+            <div className="showcase-feature">
+              <span className="feature-check">✓</span>
+              <span>Real-time management insights</span>
+            </div>
+
+            <div className="showcase-feature">
+              <span className="feature-check">✓</span>
+              <span>Secure role-based access</span>
+            </div>
+          </div>
         </div>
 
-        <form onSubmit={handleLogin}>
-          <label htmlFor="email">Email Address</label>
+        <div className="showcase-footer">
+          <span>© {new Date().getFullYear()} SmartMall</span>
+          <span>Intelligent Mall Management Platform</span>
+        </div>
+      </section>
 
-          <input
-            id="email"
-            type="email"
-            placeholder="Enter your email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
+      {/* Right login panel */}
+      <section className="login-form-panel">
 
-          <label htmlFor="password">Password</label>
+        <div className="login-form-wrapper">
 
-          <input
-            id="password"
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
+          <div className="login-mobile-brand">
+            <div className="login-mobile-logo">S</div>
+            <span>SmartMall</span>
+          </div>
 
-          {error && (
-            <p className="login-error">{error}</p>
-          )}
+          <div className="login-welcome-icon">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9v11h14V9" />
+              <path d="M9 20v-6h6v6" />
+              <path d="M8 10h.01M16 10h.01" />
+            </svg>
+          </div>
 
-          <button type="submit" disabled={loading}>
-            {loading ? 'Signing in...' : 'Sign In'}
-          </button>
-        </form>
+          <div className="login-heading">
+            <span className="login-eyebrow">ADMINISTRATOR ACCESS</span>
+            <h2>Welcome back!</h2>
+            <p>
+              Sign in to access your SmartMall administration portal.
+            </p>
+          </div>
 
-        <p className="footer-text">
-          SmartMall Admin Management System
-        </p>
+          <form className="premium-login-form" onSubmit={handleLogin}>
 
-      </div>
-    </div>
+            <div className="login-field">
+              <label htmlFor="email">Email Address</label>
+
+              <div className="login-input-wrapper">
+                <svg
+                  className="input-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="m3 7 9 6 9-6" />
+                </svg>
+
+                <input
+                  id="email"
+                  type="email"
+                  placeholder="Enter your email address"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="username"
+                  required
+                />
+              </div>
+            </div>
+
+            <div className="login-field">
+              <label htmlFor="password">Password</label>
+
+              <div className="login-input-wrapper">
+                <svg
+                  className="input-icon"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.8"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect x="4" y="10" width="16" height="11" rx="2" />
+                  <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+                  <path d="M12 14v3" />
+                </svg>
+
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+
+                <button
+                  type="button"
+                  className="password-toggle"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M3 3l18 18" />
+                      <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                      <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c5 0 9 7 9 7a16 16 0 0 1-3.1 3.7" />
+                      <path d="M6.2 6.2C4.1 7.5 3 12 3 12s4 7 9 7a9.8 9.8 0 0 0 3.2-.5" />
+                    </svg>
+                  ) : (
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="1.8"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                      <circle cx="12" cy="12" r="3" />
+                    </svg>
+                  )}
+                </button>
+              </div>
+            </div>
+
+            {error && (
+              <div className="premium-login-error" role="alert">
+                <span className="error-symbol">!</span>
+                <span>{error}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              className="premium-signin-button"
+              disabled={loading}
+            >
+              {loading ? (
+                <>
+                  <span className="login-spinner"></span>
+                  Signing in...
+                </>
+              ) : (
+                <>
+                  Sign In
+                  <span className="signin-arrow">→</span>
+                </>
+              )}
+            </button>
+
+          </form>
+
+          <div className="login-security-note">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect x="4" y="10" width="16" height="11" rx="2" />
+              <path d="M8 10V7a4 4 0 0 1 8 0v3" />
+            </svg>
+            <span>Your account is protected with secure access.</span>
+          </div>
+
+          <p className="login-bottom-text">
+            SmartMall Admin Management System
+          </p>
+
+        </div>
+      </section>
+
+    </main>
   )
 }
 
