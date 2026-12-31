@@ -25,16 +25,20 @@ namespace SmartMall.API.Controllers
         // Retrieve active promotions with their category and business details.
         [HttpGet]
         public async Task<ActionResult<IEnumerable<PromotionDTO>>> GetPromotions(
-            [FromQuery] string? categoryType)
+    [FromQuery] string? categoryType)
         {
+            var now = DateTime.UtcNow;
+
             var query = _context.Promotions
                 .Include(p => p.Category)
                 .Include(p => p.Shop)
                 .Include(p => p.FoodDining)
                 .Include(p => p.Entertainment)
-                .Where(p => p.IsActive);
+                .Where(p =>
+                    p.IsActive &&
+                    !p.IsDeleted &&
+                    (!p.ValidUntil.HasValue || p.ValidUntil.Value > now));
 
-            // Filter by the existing category type: Shop, Food, or Entertainment.
             if (!string.IsNullOrWhiteSpace(categoryType) &&
                 !categoryType.Equals("All", StringComparison.OrdinalIgnoreCase))
             {
@@ -45,33 +49,39 @@ namespace SmartMall.API.Controllers
 
             var list = await query.ToListAsync();
 
-            // Map the database entities to the DTO expected by the Kiosk
             var dtoList = list.Select(p => new PromotionDTO
             {
                 Id = p.Id,
                 Title = p.Title ?? string.Empty,
                 Description = p.Description ?? string.Empty,
-                ImageUrl = p.ImageUrl,
+
+                // Get image from the linked business
+                ImageUrl =
+                    p.Shop?.ImageUrl ??
+                    p.FoodDining?.ImageUrl ??
+                    p.Entertainment?.ImageUrl,
+
                 ValidFrom = p.ValidFrom,
                 ValidUntil = p.ValidUntil,
                 IsActive = p.IsActive,
+
                 CategoryId = p.CategoryId,
 
-                Category = p.Category != null ? new CategoryDTO
-                {
-                    Id = p.Category.Id,
-                    Name = p.Category.Name,
-                    CategoryType = p.Category.CategoryType
-                } : null,
+                Category = p.Category != null
+                    ? new CategoryDTO
+                    {
+                        Id = p.Category.Id,
+                        Name = p.Category.Name,
+                        CategoryType = p.Category.CategoryType
+                    }
+                    : null,
 
-                // --- The New Navigation Fields ---
                 StoreName = p.StoreName ?? string.Empty,
                 MapNodeId = p.MapNodeId
             }).ToList();
 
             return Ok(dtoList);
         }
-
         // POST: api/Promotions
         // Create a promotion.
         [HttpPost]

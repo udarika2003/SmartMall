@@ -1,0 +1,238 @@
+
+.mall-information-page {
+  width: 100%;
+  padding-bottom: 35px;
+}
+
+.mall-information-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  margin-bottom: 25px;
+}
+
+.mall-information-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 25px 0;
+  padding-bottom: 15px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.mall-information-tabs button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 20px;
+  border: 1px solid #dbe1ea;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #475569;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.mall-information-tabs button:hover {
+  background: #f1f5f9;
+  border-color: #94a3b8;
+}
+
+.mall-information-tabs button.active {
+  background: #173b70;
+  color: #ffffff;
+  border-color: #173b70;
+}
+
+.mall-information-tabs button span {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-width: 23px;
+  height: 23px;
+  padding: 0 6px;
+  border-radius: 20px;
+  background: #e8edf5;
+  color: #173b70;
+  font-size: 12px;
+}
+
+.mall-information-tabs button.active span {
+  background: #ffffff;
+  color: #173b70;
+}
+
+.mall-information-list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin: 25px 0 18px;
+}
+
+.mall-information-list-heading h2 {
+  margin: 0;
+  color: #172033;
+  font-size: 21px;
+}
+
+.mall-information-list-heading > span {
+  color: #64748b;
+  font-size: 13px;
+}
+
+.mall-information-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(285px, 1fr));
+  gap: 22px;
+}
+
+.mall-information-card {
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 13px;
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.06);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.mall-information-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 22px rgba(15, 23, 42, 0.1);
+}
+
+.mall-information-image-wrapper {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  background: #f1f5f9;
+}
+
+.mall-information-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.mall-information-no-image {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 190px;
+  background: #f1f5f9;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.mall-information-card-content {
+  padding: 18px;
+}
+
+.mall-information-card-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.mall-information-card-heading h3 {
+  margin: 0;
+  color: #172033;
+  font-size: 18px;
+  overflow-wrap: anywhere;
+}
+
+.mall-information-type {
+  flex-shrink: 0;
+  padding: 5px 8px;
+  border-radius: 20px;
+  background: #edf3fb;
+  color: #244b7c;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.mall-information-description {
+  min-height: 40px;
+  margin: 12px 0 17px;
+  color: #64748b;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.mall-information-details {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  border-top: 1px solid #edf0f4;
+}
+
+.mall-information-detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid #edf0f4;
+  font-size: 12px;
+}
+
+.mall-information-detail span {
+  flex: 0 0 42%;
+  color: #64748b;
+}
+
+.mall-information-detail strong {
+  flex: 1;
+  color: #263449;
+  font-weight: 600;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+
+.mall-information-message,
+.mall-information-empty {
+  padding: 35px 20px;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  background: #ffffff;
+  color: #64748b;
+  text-align: center;
+  font-size: 14px;
+}
+
+.mall-information-error {
+  margin: 15px 0;
+  padding: 12px 15px;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 13px;
+}
+
+@media (max-width: 650px) {
+  .mall-information-tabs {
+    flex-direction: column;
+  }
+
+  .mall-information-tabs button {
+    justify-content: space-between;
+    width: 100%;
+  }
+
+  .mall-information-list-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .mall-information-grid {
+    grid-template-columns: 1fr;
+  }
+}

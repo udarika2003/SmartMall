@@ -1,10 +1,8 @@
 
-
-
 import { useEffect, useState } from 'react'
 import api from '../services/api'
 
-function AuditLogs() {
+function AuditLogs({ ownerView = false }) {
   const [activities, setActivities] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -62,6 +60,14 @@ function AuditLogs() {
       EntertainmentUpdated: 'Entertainment Updated',
       EntertainmentDeleted: 'Entertainment Deleted',
 
+      CategoryCreated: 'Category Created',
+      CategoryUpdated: 'Category Updated',
+      CategoryDeleted: 'Category Deleted',
+
+      PromotionCreated: 'Promotion Created',
+      PromotionUpdated: 'Promotion Updated',
+      PromotionDeleted: 'Promotion Deleted',
+
       AdminUpdated: 'Admin Updated',
       RoleDeleted: 'Role Deleted',
       RolePermissionsSeeded: 'Role Permissions Seeded'
@@ -72,11 +78,17 @@ function AuditLogs() {
 
   return (
     <main className="dashboard-content">
+
       <div className="admin-page-header">
         <div>
-          <h1 className="dashboard-title">Audit Logs</h1>
+          <h1 className="dashboard-title">
+            {ownerView ? 'Owner Audit Logs' : 'Audit Logs'}
+          </h1>
+
           <p className="dashboard-subtitle">
-            Monitor administrator activities and system changes.
+            {ownerView
+              ? 'View administrator activities and monitor mall operations.'
+              : 'Monitor administrator activities and system changes.'}
           </p>
         </div>
 
@@ -85,7 +97,9 @@ function AuditLogs() {
         </span>
       </div>
 
-      {error && <p className="admin-error">{error}</p>}
+      {error && (
+        <p className="admin-error">{error}</p>
+      )}
 
       {loading ? (
         <p className="dashboard-message">
@@ -98,6 +112,7 @@ function AuditLogs() {
       ) : (
         <div className="admin-table-container">
           <table className="admin-table">
+
             <thead>
               <tr>
                 <th>Admin</th>
@@ -124,7 +139,7 @@ function AuditLogs() {
 
                   <td>{activity.entityType || '-'}</td>
 
-                  <td>{activity.entityId || '-'}</td>
+                  <td>{activity.entityId ?? '-'}</td>
 
                   <td>{activity.details || '-'}</td>
 
@@ -132,9 +147,11 @@ function AuditLogs() {
                 </tr>
               ))}
             </tbody>
+
           </table>
         </div>
       )}
+
     </main>
   )
 }

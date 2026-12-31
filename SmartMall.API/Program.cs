@@ -52,6 +52,7 @@ namespace SmartMall.API
                     }));
             builder.Services.AddScoped<SearchService>();
             builder.Services.AddScoped<ParkingService>();
+            builder.Services.AddHostedService<PromotionExpiryService>();
             builder.Services.AddHttpClient();
             builder.Services.AddHttpClient<AnprService>(client =>
             {
