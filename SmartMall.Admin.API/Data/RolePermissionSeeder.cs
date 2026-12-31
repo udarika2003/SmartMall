@@ -19,6 +19,7 @@ namespace SmartMall.Admin.API.Data
                 ["MallOwner"] = await GetAllPermissions(context),
 
                 // Overall mall operations
+                // MallManager does not get Parking, Promotions or Maps access.
                 ["MallManager"] = new[]
                 {
                     "dashboard.view",
@@ -43,9 +44,10 @@ namespace SmartMall.Admin.API.Data
                     "facilities.view",
                     "facilities.manage",
 
+                    "mapnodes.view",
+
                     // Audit Logs
-                    "audit.view",
-                    "mapnodes.view"
+                    "audit.view"
                 },
 
                 // Technical administration

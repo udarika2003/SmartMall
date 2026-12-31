@@ -13,19 +13,23 @@ function Dashboard({ admin }) {
   useEffect(() => {
     const loadDashboard = async () => {
       try {
-        const [
-          summaryResponse,
-          activityResponse,
-          mallResponse
-        ] = await Promise.all([
-          api.get('/dashboard/summary'),
-          api.get('/dashboard/recent-activities'),
-          api.get('/dashboard/mall-summary')
-        ])
+        const [summaryResponse, activityResponse] =
+          await Promise.all([
+            api.get('/dashboard/summary'),
+            api.get('/dashboard/recent-activities')
+          ])
 
         setSummary(summaryResponse.data)
         setActivities(activityResponse.data)
-        setMallSummary(mallResponse.data)
+
+        // Mall summary is supplementary.
+        // Its failure should not prevent the Admin Dashboard from loading.
+        try {
+          const mallResponse = await api.get('/dashboard/mall-summary')
+          setMallSummary(mallResponse.data)
+        } catch (mallError) {
+          console.error('Unable to load mall summary:', mallError)
+        }
       } catch (err) {
         if (err.response?.status === 401) {
           setError('Your session has expired. Please log in again.')

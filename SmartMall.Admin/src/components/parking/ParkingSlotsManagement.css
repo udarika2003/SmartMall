@@ -1,0 +1,83 @@
+
+/* Parking Slots Summary */
+
+.parking-slot-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.parking-slot-summary-card {
+    padding: 22px;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    background: #ffffff;
+}
+
+.parking-slot-summary-card span {
+    color: #6b7280;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.parking-slot-summary-card h2 {
+    margin: 12px 0 0;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1f2937;
+}
+
+.parking-slot-summary-card.available h2 {
+    color: #16a34a;
+}
+
+.parking-slot-summary-card.occupied h2 {
+    color: #dc2626;
+}
+
+/* Parking Slot Form */
+
+.parking-slot-summary + .parking-section {
+    margin-top: 4px;
+}
+
+/* Parking Slot Status */
+
+.parking-slot-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.parking-slot-status.available {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.parking-slot-status.occupied {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Table */
+
+.parking-table td {
+    vertical-align: middle;
+}
+
+/* Responsive Design */
+
+@media (max-width: 900px) {
+    .parking-slot-summary {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 700px) {
+    .parking-slot-summary {
+        grid-template-columns: 1fr;
+    }
+}

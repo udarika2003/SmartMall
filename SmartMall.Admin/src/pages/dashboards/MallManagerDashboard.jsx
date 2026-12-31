@@ -1,7 +1,3 @@
-
-
-
-
 import { useEffect, useState } from 'react'
 import api from '../../services/api'
 
@@ -121,7 +117,7 @@ function MallManagerDashboard({ admin, onNavigate }) {
   )
 
   return (
-    <main className="dashboard-content">
+    <main className="dashboard-content mall-manager-dashboard">
       <h1 className="dashboard-title">
         Mall Manager Dashboard
       </h1>
@@ -158,6 +154,11 @@ function MallManagerDashboard({ admin, onNavigate }) {
           <h2>
             {loading ? 'Loading...' : stats.totalFacilities ?? 0}
           </h2>
+        </div>
+
+        <div className="stat-card">
+          <h3>Operational Issues</h3>
+          <h2>--</h2>
         </div>
       </div>
 

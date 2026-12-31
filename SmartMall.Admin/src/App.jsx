@@ -1,5 +1,3 @@
-
-
 import { useState } from 'react'
 import api from './services/api'
 
@@ -17,7 +15,6 @@ import EntertainmentManagement from './pages/EntertainmentManagement'
 import FacilitiesManagement from './pages/FacilitiesManagement'
 import CategoryManagement from './pages/CategoryManagement'
 import AuditLogs from './pages/AuditLogs'
-import MallModulePage from './pages/MallModulePage'
 
 import './App.css'
 
@@ -54,6 +51,7 @@ function App() {
 
   const handleLogin = async (e) => {
     e.preventDefault()
+
     setLoading(true)
     setError('')
 
@@ -100,7 +98,7 @@ function App() {
   }
 
   const hasPermission = (permission) =>
-    admin?.permissions?.includes(permission)
+    admin?.permissions?.includes(permission) ?? false
 
   const getDashboard = () => {
     const userRoles = (admin?.roles || []).map(role =>
@@ -183,7 +181,9 @@ function App() {
           {hasPermission('admins.view') && (
             <button
               onClick={() => setActivePage('Admin Management')}
-              className={activePage === 'Admin Management' ? 'active' : ''}
+              className={
+                activePage === 'Admin Management' ? 'active' : ''
+              }
             >
               Admin Management
             </button>
@@ -192,7 +192,9 @@ function App() {
           {hasPermission('shops.view') && (
             <button
               onClick={() => setActivePage('Shops Management')}
-              className={activePage === 'Shops Management' ? 'active' : ''}
+              className={
+                activePage === 'Shops Management' ? 'active' : ''
+              }
             >
               Shops Management
             </button>
@@ -257,23 +259,24 @@ function App() {
           )}
 
         {activePage === 'Food & Dining' &&
-  hasPermission('dining.view') && (
-    <FoodDiningManagement />
-  )}
-       {activePage === 'Entertainment' &&
-  hasPermission('entertainment.view') && (
-    <EntertainmentManagement />
-  )}
+          hasPermission('dining.view') && (
+            <FoodDiningManagement />
+          )}
 
-       {activePage === 'Categories' &&
-  hasPermission('categories.view') && (
-    <CategoryManagement />
-  )}
+        {activePage === 'Entertainment' &&
+          hasPermission('entertainment.view') && (
+            <EntertainmentManagement />
+          )}
+
+        {activePage === 'Categories' &&
+          hasPermission('categories.view') && (
+            <CategoryManagement />
+          )}
 
         {activePage === 'Facilities' &&
-  hasPermission('facilities.view') && (
-    <FacilitiesManagement />
-  )}
+          hasPermission('facilities.view') && (
+            <FacilitiesManagement />
+          )}
 
         {activePage === 'Audit Logs' &&
           hasPermission('audit.view') && (
@@ -320,7 +323,9 @@ function App() {
             required
           />
 
-          {error && <p className="login-error">{error}</p>}
+          {error && (
+            <p className="login-error">{error}</p>
+          )}
 
           <button type="submit" disabled={loading}>
             {loading ? 'Signing in...' : 'Sign In'}

@@ -1,6 +1,5 @@
 ﻿
 
-
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -8,9 +7,9 @@ using SmartMall.Admin.API.Data;
 using SmartMall.Admin.API.DTOs.Shops;
 using SmartMall.Admin.API.Models;
 using SmartMall.Admin.API.Services;
-using System.Text.Json;
 using System.Net.Http.Json;
 using System.Security.Claims;
+using System.Text.Json;
 
 namespace SmartMall.Admin.API.Controllers
 {
@@ -143,7 +142,7 @@ namespace SmartMall.Admin.API.Controllers
 
             try
             {
-                // STEP 1: Get existing shop image URL
+                // STEP 1: Get existing shop image URL.
                 var getResponse = await client.GetAsync(
                     "internal/admin/shops");
 
@@ -164,24 +163,28 @@ namespace SmartMall.Admin.API.Controllers
 
                 using (var document = JsonDocument.Parse(shopsJson))
                 {
-                    foreach (var shop in document.RootElement.EnumerateArray())
+                    if (document.RootElement.ValueKind == JsonValueKind.Array)
                     {
-                        if (shop.TryGetProperty("id", out var shopId) &&
-                            shopId.GetInt32() == id)
+                        foreach (var shop in document.RootElement.EnumerateArray())
                         {
-                            if (shop.TryGetProperty(
-                                "imageUrl",
-                                out var imageElement))
+                            if (shop.TryGetProperty("id", out var shopId) &&
+                                shopId.TryGetInt32(out var existingId) &&
+                                existingId == id)
                             {
-                                oldImageUrl = imageElement.GetString();
-                            }
+                                if (shop.TryGetProperty(
+                                    "imageUrl",
+                                    out var imageElement))
+                                {
+                                    oldImageUrl = imageElement.GetString();
+                                }
 
-                            break;
+                                break;
+                            }
                         }
                     }
                 }
 
-                // STEP 2: Update shop in Main API
+                // STEP 2: Update shop in Main API.
                 var response = await client.PutAsJsonAsync(
                     $"internal/admin/shops/{id}",
                     shopDto);
@@ -200,7 +203,7 @@ namespace SmartMall.Admin.API.Controllers
                     };
                 }
 
-                // STEP 3: Save audit log after successful update
+                // STEP 3: Save audit log after successful update.
                 try
                 {
                     await SaveAuditLog(
@@ -216,7 +219,7 @@ namespace SmartMall.Admin.API.Controllers
                     });
                 }
 
-                // STEP 4: Delete old image only if image URL changed
+                // STEP 4: Delete old image only if image URL changed.
                 if (!string.IsNullOrWhiteSpace(oldImageUrl) &&
                     !string.Equals(
                         oldImageUrl,
@@ -254,6 +257,13 @@ namespace SmartMall.Admin.API.Controllers
                     message = "Could not connect to Main API."
                 });
             }
+            catch (JsonException)
+            {
+                return StatusCode(502, new
+                {
+                    message = "Main API returned an invalid shops response."
+                });
+            }
         }
 
         // DELETE: api/shops/{id}
@@ -265,7 +275,7 @@ namespace SmartMall.Admin.API.Controllers
 
             try
             {
-                // STEP 1: Get authenticated Manager details from JWT
+                // STEP 1: Get authenticated admin details from JWT.
                 var userId =
                     User.FindFirstValue(ClaimTypes.NameIdentifier)
                     ?? User.FindFirstValue("sub");
@@ -288,7 +298,7 @@ namespace SmartMall.Admin.API.Controllers
                     });
                 }
 
-                // STEP 2: Send deletion request to Main API
+                // STEP 2: Send deletion request to Main API.
                 var deletionRequest = new
                 {
                     DeletedByUserId = userId,
@@ -310,7 +320,6 @@ namespace SmartMall.Admin.API.Controllers
                 var responseBody =
                     await deleteResponse.Content.ReadAsStringAsync();
 
-                // STEP 3: Return error if Main API deletion fails
                 if (!deleteResponse.IsSuccessStatusCode)
                 {
                     return new ContentResult
@@ -322,7 +331,7 @@ namespace SmartMall.Admin.API.Controllers
                     };
                 }
 
-                // STEP 4: Save audit log after successful deletion
+                // STEP 3: Save audit log after successful deletion.
                 try
                 {
                     await SaveAuditLog(
@@ -338,9 +347,7 @@ namespace SmartMall.Admin.API.Controllers
                     });
                 }
 
-                // Do not delete the Shop image from Supabase here.
-                // Shop and Promotion history may still need this image.
-
+                // Keep the image because historical records may need it.
                 return new ContentResult
                 {
                     StatusCode = (int)deleteResponse.StatusCode,

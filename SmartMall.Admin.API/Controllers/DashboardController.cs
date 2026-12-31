@@ -1,4 +1,7 @@
-﻿
+
+
+using System.Net.Http;
+using System.Net.Http.Json;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +9,6 @@ using Microsoft.EntityFrameworkCore;
 using SmartMall.Admin.API.Data;
 using SmartMall.Admin.API.DTOs.Dashboard;
 using SmartMall.Admin.API.Models;
-using System.Net.Http;
 
 namespace SmartMall.Admin.API.Controllers
 {
@@ -32,6 +34,7 @@ namespace SmartMall.Admin.API.Controllers
             _httpClientFactory = httpClientFactory;
         }
 
+        // OWNER DASHBOARD
         [HttpGet("summary")]
         public async Task<IActionResult> GetSummary()
         {
@@ -60,7 +63,7 @@ namespace SmartMall.Admin.API.Controllers
             return Ok(response);
         }
 
-        // GET: api/dashboard/mall-summary
+        // MALL MANAGER DASHBOARD
         [HttpGet("mall-summary")]
         public async Task<IActionResult> GetMallSummary()
         {
@@ -101,6 +104,7 @@ namespace SmartMall.Admin.API.Controllers
             }
         }
 
+        // RECENT ADMIN ACTIVITIES
         [HttpGet("recent-activities")]
         public async Task<IActionResult> GetRecentActivities()
         {
@@ -130,6 +134,56 @@ namespace SmartMall.Admin.API.Controllers
                 .ToListAsync();
 
             return Ok(activities);
+        }
+
+        // PARKING MANAGER DASHBOARD
+        [HttpGet("parking-summary")]
+        public async Task<IActionResult> GetParkingSummary(
+            CancellationToken cancellationToken)
+        {
+            try
+            {
+                var mainApi = _httpClientFactory.CreateClient("MainApi");
+
+                var response = await mainApi.GetFromJsonAsync<ParkingDashboardSummaryDto>(
+                    "api/Parking/dashboard-summary",
+                    cancellationToken
+                );
+
+                if (response == null)
+                {
+                    return StatusCode(
+                        StatusCodes.Status502BadGateway,
+                        new
+                        {
+                            message = "Main API returned an empty response."
+                        }
+                    );
+                }
+
+                return Ok(response);
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(
+                    StatusCodes.Status503ServiceUnavailable,
+                    new
+                    {
+                        message = "Unable to retrieve parking data from Main API."
+                    }
+                );
+            }
+            catch (TaskCanceledException)
+                when (!cancellationToken.IsCancellationRequested)
+            {
+                return StatusCode(
+                    StatusCodes.Status504GatewayTimeout,
+                    new
+                    {
+                        message = "Main API parking data request timed out."
+                    }
+                );
+            }
         }
     }
 }
