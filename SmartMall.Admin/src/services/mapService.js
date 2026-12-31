@@ -21,3 +21,12 @@ export const updateMapNode = (id, nodeData) =>
 // Delete an existing map node
 export const deleteMapNode = (id) =>
     api.delete(`/technical/map-management/nodes/${id}`);
+
+
+// ===================================
+// MAP EDGE MANAGEMENT
+// ===================================
+
+// Get all existing map edges
+export const getMapEdges = () =>
+    api.get('/technical/map-management/edges');

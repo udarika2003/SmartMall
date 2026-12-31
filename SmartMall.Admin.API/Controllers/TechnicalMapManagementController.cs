@@ -177,5 +177,46 @@ namespace SmartMall.Admin.API.Controllers
             }
         }
 
+
+        /*--------------------------------------
+                    Map Edges
+       --------------------------------------*/
+
+        // GET: api/technical/map-management/edges
+        // Forwards the request to the Main API to retrieve map edges.
+        [HttpGet("edges")]
+        public async Task<IActionResult> GetMapEdges()
+        {
+            // Create the configured Main API HTTP client.
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                // Request existing map edges from the Main API.
+                var response = await client.GetAsync(
+                    "internal/admin/map/edges");
+
+                // Read the response returned by the Main API.
+                var responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                // Forward the Main API response to the frontend.
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    Content = responseBody,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, new
+                {
+                    message = "Could not connect to Main API."
+                });
+            }
+        }
+
     }
 }

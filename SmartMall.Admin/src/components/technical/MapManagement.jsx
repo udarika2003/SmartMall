@@ -4,7 +4,8 @@ import {
   getMapNodes,
   createMapNode,
   updateMapNode,
-  deleteMapNode
+  deleteMapNode,
+  getMapEdges
 } from "../../services/mapService";
 
 // Import the same Ground Floor SVG used by Web Navigation
@@ -67,6 +68,21 @@ function MapManagement() {
   // Track the delete request status
   const [deletingNode, setDeletingNode] = useState(false);
 
+  // Store all existing map edges
+  const [mapEdges, setMapEdges] = useState([]);
+
+  // Track edge loading status
+  const [edgeLoading, setEdgeLoading] = useState(true);
+
+  // Store edge loading errors separately
+  const [edgeError, setEdgeError] = useState("");
+
+  // Control visibility of map nodes
+  const [showNodes, setShowNodes] = useState(true);
+
+  // Control visibility of map edges
+  const [showEdges, setShowEdges] = useState(true);
+
   // Fetch existing map nodes when the component loads
   useEffect(() => {
     const fetchMapNodes = async () => {
@@ -93,10 +109,56 @@ function MapManagement() {
     fetchMapNodes();
   }, []);
 
+
+  // Fetch existing map edges when the component loads
+  useEffect(() => {
+
+    const fetchMapEdges = async () => {
+      try {
+        setEdgeLoading(true);
+        setEdgeError("");
+
+        // Retrieve existing edges from the Admin API
+        const response = await getMapEdges();
+
+        // Store the retrieved edges
+        setMapEdges(response.data);
+
+      } catch (error) {
+        console.error("Error fetching map edges:", error);
+
+        setEdgeError(
+          "Failed to load map edges. Please check the API connection."
+        );
+
+      } finally {
+        setEdgeLoading(false);
+      }
+    };
+
+    fetchMapEdges();
+
+  }, []);
+
   // Get nodes belonging to the Ground Floor
   const groundFloorNodes = mapNodes.filter(
     (node) => Number(node.floorId) === GROUND_FLOOR_ID
   );
+
+  // Get edges connecting Ground Floor nodes only
+  const groundFloorEdges = mapEdges.filter((edge) => {
+
+    const startNode = groundFloorNodes.find(
+      (node) => node.id === edge.startNodeId
+    );
+
+    const endNode = groundFloorNodes.find(
+      (node) => node.id === edge.endNodeId
+    );
+
+    // Display an edge only when both nodes belong to Ground Floor
+    return startNode && endNode;
+  });
 
   // Capture clicks using the same coordinate system as navigation
   const handleMapClick = (event) => {
@@ -385,6 +447,23 @@ const handleDeleteNode = async () => {
       {selectedFloor === "Ground Floor" && (
         <>
 
+        {/* Map display controls */}
+        <div className="map-display-controls">
+
+          <button
+            onClick={() => setShowNodes((previous) => !previous)}
+          >
+            {showNodes ? "Hide Nodes" : "Show Nodes"}
+          </button>
+
+          <button
+            onClick={() => setShowEdges((previous) => !previous)}
+          >
+            {showEdges ? "Hide Edges" : "Show Edges"}
+          </button>
+
+        </div>
+
           {/* Node placement controls */}
           <div className="map-controls">
 
@@ -437,8 +516,44 @@ const handleDeleteNode = async () => {
                   pointerEvents="none"
                 />
 
-                {/* Display existing Ground Floor nodes */}
-                {!loading && !error && groundFloorNodes.map((node) => (
+                {/* Display existing Ground Floor edges */}
+                {showEdges &&
+                  !edgeLoading &&
+                  groundFloorEdges.map((edge) => {
+
+                    // Find the starting node
+                    const startNode = groundFloorNodes.find(
+                      (node) => node.id === edge.startNodeId
+                    );
+
+                    // Find the ending node
+                    const endNode = groundFloorNodes.find(
+                      (node) => node.id === edge.endNodeId
+                    );
+
+                    // Skip invalid connections
+                    if (!startNode || !endNode) return null;
+
+                    return (
+                      <line
+                        key={edge.id}
+                        x1={startNode.x}
+                        y1={startNode.y}
+                        x2={endNode.x}
+                        y2={endNode.y}
+                        stroke="#16a34a"
+                        strokeWidth="4"
+                        strokeLinecap="round"
+                        pointerEvents="none"
+                      />
+                    );
+                  })}
+
+                  {/* Display existing Ground Floor nodes */}
+                  {showNodes &&
+                    !loading &&
+                    !error &&
+                    groundFloorNodes.map((node) => (
                   <g
                     key={node.id}
                     onClick={(event) => handleNodeClick(event, node)}
@@ -754,6 +869,77 @@ const handleDeleteNode = async () => {
                   </tbody>
 
                 </table>
+              </div>
+            )}
+          </>
+        )}
+
+      </div>
+
+      {/* Existing Map Edges List */}
+      <div className="map-nodes-list">
+
+        <h3>Existing Map Edges</h3>
+
+        {edgeLoading && (
+          <p>Loading map edges...</p>
+        )}
+
+        {edgeError && (
+          <p className="error-message">{edgeError}</p>
+        )}
+
+        {!edgeLoading && !edgeError && (
+          <>
+            <p>
+              Total Edges: <strong>{mapEdges.length}</strong>
+            </p>
+
+            <p>
+              Ground Floor Edges:{" "}
+              <strong>{groundFloorEdges.length}</strong>
+            </p>
+
+            {groundFloorEdges.length === 0 ? (
+              <p>No map edges found for Ground Floor.</p>
+            ) : (
+              <div className="map-nodes-table-wrapper">
+
+                <table className="map-nodes-table">
+
+                  <thead>
+                    <tr>
+                      <th>Edge ID</th>
+                      <th>Start Node</th>
+                      <th>End Node</th>
+                      <th>Distance</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    {groundFloorEdges.map((edge) => {
+
+                      const startNode = groundFloorNodes.find(
+                        (node) => node.id === edge.startNodeId
+                      );
+
+                      const endNode = groundFloorNodes.find(
+                        (node) => node.id === edge.endNodeId
+                      );
+
+                      return (
+                        <tr key={edge.id}>
+                          <td>{edge.id}</td>
+                          <td>{startNode?.name}</td>
+                          <td>{endNode?.name}</td>
+                          <td>{edge.distance ?? "N/A"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+
+                </table>
+
               </div>
             )}
           </>

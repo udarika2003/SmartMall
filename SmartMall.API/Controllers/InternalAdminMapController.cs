@@ -222,5 +222,32 @@ namespace SmartMall.API.Controllers
             });
         }
 
+
+        /*--------------------------------------
+                Map Edges
+        --------------------------------------*/
+
+
+        // GET: internal/admin/map/edges
+        // Retrieves existing map edges from the database.
+        [HttpGet("edges")]
+        public async Task<IActionResult> GetMapEdges()
+        {
+            // Retrieve existing edges without tracking database changes.
+            var edges = await _context.MapEdges
+                .AsNoTracking()
+                .Select(edge => new
+                {
+                    edge.Id,
+                    edge.StartNodeId,
+                    edge.EndNodeId,
+                    edge.Distance
+                })
+                .ToListAsync();
+
+            // Return all existing map edges.
+            return Ok(edges);
+        }
+
     }
 }
