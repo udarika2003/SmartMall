@@ -46,6 +46,10 @@ namespace SmartMall.Admin.API.Data
 
                     "mapnodes.view",
 
+                    "promotions.view",
+                    "promotions.manage",
+
+
                     // Audit Logs
                     "audit.view"
                 },

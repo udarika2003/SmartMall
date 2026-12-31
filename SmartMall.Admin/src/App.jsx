@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import api from './services/api'
 
@@ -14,7 +15,10 @@ import FoodDiningManagement from './pages/FoodDiningManagement'
 import EntertainmentManagement from './pages/EntertainmentManagement'
 import FacilitiesManagement from './pages/FacilitiesManagement'
 import CategoryManagement from './pages/CategoryManagement'
+import PromotionsManagement from './pages/PromotionsManagement'
 import AuditLogs from './pages/AuditLogs'
+import MallInformation from './pages/MallInformation'
+import MallPerformanceAnalytics from './pages/MallPerformanceAnalytics'
 
 import './App.css'
 
@@ -97,8 +101,57 @@ function App() {
     setActivePage('Dashboard')
   }
 
-  const hasPermission = (permission) =>
-    admin?.permissions?.includes(permission) ?? false
+  // Role checking
+  const hasRole = (role) => {
+    return (admin?.roles || []).some(
+      userRole =>
+        String(userRole).trim().toLowerCase() ===
+        role.toLowerCase()
+    )
+  }
+
+  // Permission checking
+  const hasPermission = (permission) => {
+    return admin?.permissions?.includes(permission) ?? false
+  }
+
+  // Main roles
+  const isMallOwner = hasRole('mallowner')
+  const isMallManager = hasRole('mallmanager') && !isMallOwner
+
+  // Owner permissions
+  const canViewAdminManagement =
+    isMallOwner && hasPermission('admins.view')
+
+  const canViewOwnerAudit =
+    isMallOwner && hasPermission('audit.view')
+
+  // Mall Manager permissions
+  const canViewShops =
+    isMallManager && hasPermission('shops.view')
+
+  const canViewDining =
+    isMallManager && hasPermission('dining.view')
+
+  const canViewEntertainment =
+    isMallManager && hasPermission('entertainment.view')
+
+  const canViewPromotions =
+    isMallManager && hasPermission('promotions.view')
+
+  const canViewCategories =
+    isMallManager && hasPermission('categories.view')
+
+  const canViewFacilities =
+    isMallManager && hasPermission('facilities.view')
+
+  const canViewManagerAudit =
+    isMallManager && hasPermission('audit.view')
+
+    // Owner Mall Information access
+   const canViewMallInformation = isMallOwner
+
+   const canViewMallAnalytics = isMallOwner
 
   const getDashboard = () => {
     const userRoles = (admin?.roles || []).map(role =>
@@ -149,6 +202,8 @@ function App() {
   if (admin) {
     return (
       <div className="app-layout">
+
+        {/* Header */}
         <header className="dashboard-header">
           <div className="header-brand">
             <div className="brand-icon">S</div>
@@ -170,7 +225,9 @@ function App() {
           </div>
         </header>
 
+        {/* Navigation */}
         <div className="dashboard-navigation">
+
           <button
             onClick={() => setActivePage('Dashboard')}
             className={activePage === 'Dashboard' ? 'active' : ''}
@@ -178,7 +235,8 @@ function App() {
             Dashboard
           </button>
 
-          {hasPermission('admins.view') && (
+          {/* Owner only */}
+          {canViewAdminManagement && (
             <button
               onClick={() => setActivePage('Admin Management')}
               className={
@@ -189,7 +247,32 @@ function App() {
             </button>
           )}
 
-          {hasPermission('shops.view') && (
+          {/* Mall Information - Owner only */}
+{canViewMallInformation && (
+  <button
+    onClick={() => setActivePage('Mall Information')}
+    className={
+      activePage === 'Mall Information' ? 'active' : ''
+    }
+  >
+    Mall Information
+  </button>
+)}
+
+{/* Mall Performance Analytics - Owner only */}
+{canViewMallAnalytics && (
+  <button
+    onClick={() => setActivePage('Mall Performance Analytics')}
+    className={
+      activePage === 'Mall Performance Analytics' ? 'active' : ''
+    }
+  >
+    Mall Performance Analytics
+  </button>
+)}
+
+          {/* Mall Manager only */}
+          {canViewShops && (
             <button
               onClick={() => setActivePage('Shops Management')}
               className={
@@ -200,7 +283,7 @@ function App() {
             </button>
           )}
 
-          {hasPermission('dining.view') && (
+          {canViewDining && (
             <button
               onClick={() => setActivePage('Food & Dining')}
               className={activePage === 'Food & Dining' ? 'active' : ''}
@@ -209,7 +292,7 @@ function App() {
             </button>
           )}
 
-          {hasPermission('entertainment.view') && (
+          {canViewEntertainment && (
             <button
               onClick={() => setActivePage('Entertainment')}
               className={activePage === 'Entertainment' ? 'active' : ''}
@@ -218,7 +301,16 @@ function App() {
             </button>
           )}
 
-          {hasPermission('categories.view') && (
+          {canViewPromotions && (
+            <button
+              onClick={() => setActivePage('Promotions')}
+              className={activePage === 'Promotions' ? 'active' : ''}
+            >
+              Promotions
+            </button>
+          )}
+
+          {canViewCategories && (
             <button
               onClick={() => setActivePage('Categories')}
               className={activePage === 'Categories' ? 'active' : ''}
@@ -227,7 +319,7 @@ function App() {
             </button>
           )}
 
-          {hasPermission('facilities.view') && (
+          {canViewFacilities && (
             <button
               onClick={() => setActivePage('Facilities')}
               className={activePage === 'Facilities' ? 'active' : ''}
@@ -236,59 +328,98 @@ function App() {
             </button>
           )}
 
-          {hasPermission('audit.view') && (
+          {/* Audit Logs - Owner and Mall Manager */}
+          {(canViewOwnerAudit || canViewManagerAudit) && (
             <button
-              onClick={() => setActivePage('Audit Logs')}
-              className={activePage === 'Audit Logs' ? 'active' : ''}
+              onClick={() =>
+                setActivePage(
+                  isMallOwner ? 'Owner Audit Logs' : 'Audit Logs'
+                )
+              }
+              className={
+                activePage === 'Owner Audit Logs' ||
+                activePage === 'Audit Logs'
+                  ? 'active'
+                  : ''
+              }
             >
               Audit Logs
             </button>
           )}
+
         </div>
 
+        {/* Dashboard */}
         {activePage === 'Dashboard' && getDashboard()}
 
+        {/* Owner pages */}
         {activePage === 'Admin Management' &&
-          hasPermission('admins.view') && (
+          canViewAdminManagement && (
             <AdminManagement />
           )}
 
+          {activePage === 'Mall Information' &&
+  canViewMallInformation && (
+    <MallInformation />
+  )}
+  {/* Mall Performance Analytics - Owner only */}
+{activePage === 'Mall Performance Analytics' &&
+  canViewMallAnalytics && (
+    <MallPerformanceAnalytics />
+  )}
+
+        {activePage === 'Owner Audit Logs' &&
+          canViewOwnerAudit && (
+            <AuditLogs ownerView={true} />
+          )}
+
+        {/* Mall Manager pages */}
         {activePage === 'Shops Management' &&
-          hasPermission('shops.view') && (
+          canViewShops && (
             <ShopsManagement />
           )}
 
         {activePage === 'Food & Dining' &&
-          hasPermission('dining.view') && (
+          canViewDining && (
             <FoodDiningManagement />
           )}
 
         {activePage === 'Entertainment' &&
-          hasPermission('entertainment.view') && (
+          canViewEntertainment && (
             <EntertainmentManagement />
           )}
 
+        {activePage === 'Promotions' &&
+          canViewPromotions && (
+            <PromotionsManagement
+              canManage={hasPermission('promotions.manage')}
+            />
+          )}
+
         {activePage === 'Categories' &&
-          hasPermission('categories.view') && (
+          canViewCategories && (
             <CategoryManagement />
           )}
 
         {activePage === 'Facilities' &&
-          hasPermission('facilities.view') && (
+          canViewFacilities && (
             <FacilitiesManagement />
           )}
 
         {activePage === 'Audit Logs' &&
-          hasPermission('audit.view') && (
+          canViewManagerAudit && (
             <AuditLogs />
           )}
+
       </div>
     )
   }
 
+  // Login page
   return (
     <div className="login-container">
       <div className="login-card">
+
         <div className="brand">
           <div className="login-brand-icon">S</div>
           <h1>SmartMall</h1>
@@ -335,6 +466,7 @@ function App() {
         <p className="footer-text">
           SmartMall Admin Management System
         </p>
+
       </div>
     </div>
   )
