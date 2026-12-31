@@ -5,7 +5,10 @@ import {
   createMapNode,
   updateMapNode,
   deleteMapNode,
-  getMapEdges
+  getMapEdges,
+  createMapEdge,
+  updateMapEdge,
+  deleteMapEdge
 } from "../../services/mapService";
 
 // Import the same Ground Floor SVG used by Web Navigation
@@ -82,6 +85,30 @@ function MapManagement() {
 
   // Control visibility of map edges
   const [showEdges, setShowEdges] = useState(true);
+
+  // Select which management section appears below the map
+  const [activeMapSection, setActiveMapSection] = useState("nodes");
+
+
+  // Store the selected edge for editing
+  const [selectedEdge, setSelectedEdge] = useState(null);
+
+  // Store the edge form information
+  const [edgeFormData, setEdgeFormData] = useState({
+    startNodeId: "",
+    endNodeId: "",
+    distance: ""
+  });
+
+  // Control whether the edge form is visible
+  const [showEdgeForm, setShowEdgeForm] = useState(false);
+
+  // Track edge save/update loading status
+  const [savingEdge, setSavingEdge] = useState(false);
+
+  // Track edge deletion status
+  const [deletingEdge, setDeletingEdge] = useState(false);
+
 
   // Fetch existing map nodes when the component loads
   useEffect(() => {
@@ -393,6 +420,166 @@ const handleDeleteNode = async () => {
   }
 };
 
+
+  // Refresh existing edges after an operation
+  const refreshMapEdges = async () => {
+    const response = await getMapEdges();
+    setMapEdges(response.data);
+  };
+
+
+  // Open the form to create a new edge
+  const handleAddEdge = () => {
+    setSelectedEdge(null);
+
+    setEdgeFormData({
+      startNodeId: "",
+      endNodeId: "",
+      distance: ""
+    });
+
+    setShowEdgeForm(true);
+    setEdgeError("");
+  };
+
+
+  // Open the form to update an existing edge
+  const handleEditEdge = (edge) => {
+    setSelectedEdge(edge);
+
+    setEdgeFormData({
+      startNodeId: String(edge.startNodeId),
+      endNodeId: String(edge.endNodeId),
+      distance: edge.distance ?? ""
+    });
+
+    setShowEdgeForm(true);
+    setEdgeError("");
+  };
+
+
+  // Create or update a map edge
+  const handleSaveEdge = async () => {
+
+    const startNodeId = Number(edgeFormData.startNodeId);
+    const endNodeId = Number(edgeFormData.endNodeId);
+
+    // Validate node selections
+    if (!startNodeId || !endNodeId) {
+      setEdgeError("Please select both Start Node and End Node.");
+      return;
+    }
+
+    if (startNodeId === endNodeId) {
+      setEdgeError("Start Node and End Node cannot be the same.");
+      return;
+    }
+
+    // Validate distance if entered
+    const distance =
+      edgeFormData.distance === ""
+        ? null
+        : Number(edgeFormData.distance);
+
+    if (
+      distance !== null &&
+      (!Number.isFinite(distance) || distance <= 0)
+    ) {
+      setEdgeError("Please enter a valid positive distance.");
+      return;
+    }
+
+    // Prepare the data for the API
+    const edgeData = {
+      startNodeId,
+      endNodeId,
+      distance
+    };
+
+    try {
+      setSavingEdge(true);
+      setEdgeError("");
+
+      if (selectedEdge) {
+
+        // Update an existing edge
+        await updateMapEdge(selectedEdge.id, edgeData);
+
+        alert("Map edge updated successfully!");
+
+      } else {
+
+        // Create a new edge
+        await createMapEdge(edgeData);
+
+        alert("Map edge created successfully!");
+      }
+
+      // Refresh the edge list and map display
+      await refreshMapEdges();
+
+      // Clear the form
+      setShowEdgeForm(false);
+      setSelectedEdge(null);
+
+    } catch (error) {
+      console.error("Error saving map edge:", error);
+
+      setEdgeError(
+        error.response?.data?.message ||
+        "Failed to save map edge. Please try again."
+      );
+
+    } finally {
+      setSavingEdge(false);
+    }
+  };
+
+
+  // Delete an existing map edge
+  const handleDeleteEdge = async (edge) => {
+
+    const confirmed = window.confirm(
+      `Are you sure you want to delete Edge ${edge.id}?`
+    );
+
+    if (!confirmed) return;
+
+    try {
+      setDeletingEdge(true);
+      setEdgeError("");
+
+      // Send delete request to the Admin API
+      await deleteMapEdge(edge.id);
+
+      // Remove the deleted edge from frontend state
+      setMapEdges((previousEdges) =>
+        previousEdges.filter(
+          (item) => item.id !== edge.id
+        )
+      );
+
+      if (selectedEdge?.id === edge.id) {
+        setSelectedEdge(null);
+        setShowEdgeForm(false);
+      }
+
+      alert("Map edge deleted successfully!");
+
+    } catch (error) {
+      console.error("Error deleting map edge:", error);
+
+      setEdgeError(
+        error.response?.data?.message ||
+        "Failed to delete map edge."
+      );
+
+    } finally {
+      setDeletingEdge(false);
+    }
+  };
+
+
   // Handle existing node selection
   const handleNodeClick = (event, node) => {
 
@@ -434,6 +621,7 @@ const handleDeleteNode = async () => {
             setSelectedPoint(null);
             setSelectedNode(null);
             setPlacementMode(false);
+            setActiveMapSection("nodes");
           }}
         >
           <option value="Ground Floor">Ground Floor</option>
@@ -446,7 +634,7 @@ const handleDeleteNode = async () => {
       {/* Ground Floor map */}
       {selectedFloor === "Ground Floor" && (
         <>
-
+          {/* Map display controls stay above the map */}
         {/* Map display controls */}
         <div className="map-display-controls">
 
@@ -464,30 +652,8 @@ const handleDeleteNode = async () => {
 
         </div>
 
-          {/* Node placement controls */}
-          <div className="map-controls">
 
-            <button
-              className="node-placement-button"
-              onClick={() => {
-                setPlacementMode((previous) => !previous);
-                setSelectedPoint(null);
-                setSelectedNode(null);
-              }}
-            >
-              {placementMode
-                ? "Disable Node Placement"
-                : "Enable Node Placement"}
-            </button>
-
-            <span>
-              {placementMode
-                ? "Click on the map to select a node position."
-                : "Enable placement mode to select a position."}
-            </span>
-
-          </div>
-
+          {/* Map stays visible for both management tabs */}
           {/* Map container */}
           <div className="floor-map-container">
 
@@ -602,6 +768,52 @@ const handleDeleteNode = async () => {
               </svg>
 
             </div>
+
+          </div>
+
+
+          {/* Switch between node and edge management */}
+          <div className="map-management-tabs">
+            <button
+              type="button"
+              className={activeMapSection === "nodes" ? "active" : ""}
+              onClick={() => setActiveMapSection("nodes")}
+            >
+              Map Nodes
+            </button>
+            <button
+              type="button"
+              className={activeMapSection === "edges" ? "active" : ""}
+              onClick={() => setActiveMapSection("edges")}
+            >
+              Map Edges
+            </button>
+          </div>
+
+          {/* Node management content */}
+          {activeMapSection === "nodes" && (
+            <div className="map-section-content">
+          {/* Node placement controls */}
+          <div className="map-controls">
+
+            <button
+              className="node-placement-button"
+              onClick={() => {
+                setPlacementMode((previous) => !previous);
+                setSelectedPoint(null);
+                setSelectedNode(null);
+              }}
+            >
+              {placementMode
+                ? "Disable Node Placement"
+                : "Enable Node Placement"}
+            </button>
+
+            <span>
+              {placementMode
+                ? "Click on the map to select a node position."
+                : "Enable placement mode to select a position."}
+            </span>
 
           </div>
 
@@ -784,17 +996,6 @@ const handleDeleteNode = async () => {
 
             </div>
           )}
-
-        </>
-      )}
-
-      {/* Other floors will be implemented later */}
-      {selectedFloor !== "Ground Floor" && (
-        <p className="map-message">
-          Map for {selectedFloor} will be added later.
-        </p>
-      )}
-
       {/* Existing Map Nodes List */}
       <div className="map-nodes-list">
 
@@ -811,7 +1012,7 @@ const handleDeleteNode = async () => {
         {!loading && !error && (
           <>
             <p>
-              Total Nodes: <strong>{mapNodes.length}</strong>
+              Total Nodes: <strong>{groundFloorNodes.length}</strong>
             </p>
 
             <p>
@@ -819,7 +1020,7 @@ const handleDeleteNode = async () => {
               <strong>{groundFloorNodes.length}</strong>
             </p>
 
-            {mapNodes.length === 0 ? (
+            {groundFloorNodes.length === 0 ? (
               <p>No map nodes found.</p>
             ) : (
               <div className="map-nodes-table-wrapper">
@@ -836,7 +1037,7 @@ const handleDeleteNode = async () => {
                   </thead>
 
                   <tbody>
-                    {mapNodes.map((node) => (
+                    {groundFloorNodes.map((node) => (
                       <tr
                         key={node.id}
                         onClick={() => {
@@ -876,19 +1077,145 @@ const handleDeleteNode = async () => {
 
       </div>
 
-      {/* Existing Map Edges List */}
+      
+
+            </div>
+          )}
+
+          {/* Edge management content */}
+          {activeMapSection === "edges" && (
+            <div className="map-section-content">
+      {/* Map Edge Management */}
       <div className="map-nodes-list">
 
-        <h3>Existing Map Edges</h3>
+        <div className="edge-management-header">
+          <div>
+            <h3>Map Edge Management</h3>
+            <p>Manage connections between navigation nodes.</p>
+          </div>
 
+          <button
+            onClick={handleAddEdge}
+            disabled={groundFloorNodes.length < 2}
+          >
+            + Add New Edge
+          </button>
+        </div>
+
+        {/* Edge form */}
+        {showEdgeForm && (
+          <div className="edge-form">
+
+            <h3>
+              {selectedEdge ? "Update Map Edge" : "Add New Map Edge"}
+            </h3>
+
+            {/* Select Start Node */}
+            <div>
+              <label>Start Node:</label>
+
+              <select
+                value={edgeFormData.startNodeId}
+                onChange={(e) =>
+                  setEdgeFormData({
+                    ...edgeFormData,
+                    startNodeId: e.target.value
+                  })
+                }
+              >
+                <option value="">Select Start Node</option>
+
+                {groundFloorNodes.map((node) => (
+                  <option key={node.id} value={node.id}>
+                    {node.name} (ID: {node.id})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Select End Node */}
+            <div>
+              <label>End Node:</label>
+
+              <select
+                value={edgeFormData.endNodeId}
+                onChange={(e) =>
+                  setEdgeFormData({
+                    ...edgeFormData,
+                    endNodeId: e.target.value
+                  })
+                }
+              >
+                <option value="">Select End Node</option>
+
+                {groundFloorNodes.map((node) => (
+                  <option key={node.id} value={node.id}>
+                    {node.name} (ID: {node.id})
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Enter Distance */}
+            <div>
+              <label>Distance (optional):</label>
+
+              <input
+                type="number"
+                min="0.01"
+                step="any"
+                value={edgeFormData.distance}
+                onChange={(e) =>
+                  setEdgeFormData({
+                    ...edgeFormData,
+                    distance: e.target.value
+                  })
+                }
+                placeholder="Enter distance"
+              />
+            </div>
+
+            {edgeError && (
+              <p className="error-message">{edgeError}</p>
+            )}
+
+            {/* Save or Update */}
+            <button
+              onClick={handleSaveEdge}
+              disabled={savingEdge}
+            >
+              {savingEdge
+                ? "Saving..."
+                : selectedEdge
+                  ? "Update Edge"
+                  : "Save Edge"}
+            </button>
+
+            {/* Cancel */}
+            <button
+              onClick={() => {
+                setShowEdgeForm(false);
+                setSelectedEdge(null);
+                setEdgeError("");
+              }}
+              disabled={savingEdge}
+            >
+              Cancel
+            </button>
+
+          </div>
+        )}
+
+        {/* Edge loading */}
         {edgeLoading && (
           <p>Loading map edges...</p>
         )}
 
-        {edgeError && (
+        {edgeError && !showEdgeForm && (
           <p className="error-message">{edgeError}</p>
         )}
 
+        {/* Existing edges table */}
         {!edgeLoading && !edgeError && (
           <>
             <p>
@@ -913,6 +1240,7 @@ const handleDeleteNode = async () => {
                       <th>Start Node</th>
                       <th>End Node</th>
                       <th>Distance</th>
+                      <th>Actions</th>
                     </tr>
                   </thead>
 
@@ -929,10 +1257,31 @@ const handleDeleteNode = async () => {
 
                       return (
                         <tr key={edge.id}>
+
                           <td>{edge.id}</td>
-                          <td>{startNode?.name}</td>
-                          <td>{endNode?.name}</td>
+
+                          <td>{startNode?.name || "Unknown"}</td>
+
+                          <td>{endNode?.name || "Unknown"}</td>
+
                           <td>{edge.distance ?? "N/A"}</td>
+
+                          <td>
+                            <button
+                              onClick={() => handleEditEdge(edge)}
+                            >
+                              Edit
+                            </button>
+
+                            <button
+                              onClick={() => handleDeleteEdge(edge)}
+                              disabled={deletingEdge}
+                              className="delete-node-button"
+                            >
+                              Delete
+                            </button>
+                          </td>
+
                         </tr>
                       );
                     })}
@@ -946,6 +1295,21 @@ const handleDeleteNode = async () => {
         )}
 
       </div>
+
+            </div>
+          )}
+        </>
+      )}
+
+      {/* Other floors will be implemented later */}
+      {selectedFloor !== "Ground Floor" && (
+        <p className="map-message">
+          Map for {selectedFloor} will be added later.
+        </p>
+      )}
+
+
+      
 
     </div>
   );

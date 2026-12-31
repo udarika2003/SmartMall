@@ -218,5 +218,110 @@ namespace SmartMall.Admin.API.Controllers
             }
         }
 
+
+        // POST: api/technical/map-management/edges
+        // Forwards a new map edge request to the Main API.
+        [HttpPost("edges")]
+        public async Task<IActionResult> CreateMapEdge(
+            [FromBody] MapEdgeRequest request)
+        {
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                var response = await client.PostAsJsonAsync(
+                    "internal/admin/map/edges",
+                    request);
+
+                var responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    Content = responseBody,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, new
+                {
+                    message = "Could not connect to Main API."
+                });
+            }
+        }
+
+
+        // PUT: api/technical/map-management/edges/{id}
+        // Forwards the update request to the Main API.
+        [HttpPut("edges/{id}")]
+        public async Task<IActionResult> UpdateMapEdge(
+            int id,
+            [FromBody] MapEdgeRequest request)
+        {
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                var response = await client.PutAsJsonAsync(
+                    $"internal/admin/map/edges/{id}",
+                    request);
+
+                var responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    Content = responseBody,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, new
+                {
+                    message = "Could not connect to Main API."
+                });
+            }
+        }
+
+
+        // DELETE: api/technical/map-management/edges/{id}
+        // Forwards the delete request to the Main API.
+        [HttpDelete("edges/{id}")]
+        public async Task<IActionResult> DeleteMapEdge(int id)
+        {
+            var client = _httpClientFactory.CreateClient("MainApi");
+
+            try
+            {
+                var response = await client.DeleteAsync(
+                    $"internal/admin/map/edges/{id}");
+
+                var responseBody =
+                    await response.Content.ReadAsStringAsync();
+
+                return new ContentResult
+                {
+                    StatusCode = (int)response.StatusCode,
+                    Content = responseBody,
+                    ContentType = response.Content.Headers.ContentType?.ToString()
+                        ?? "application/json"
+                };
+            }
+            catch (HttpRequestException)
+            {
+                return StatusCode(502, new
+                {
+                    message = "Could not connect to Main API."
+                });
+            }
+        }
+
+
     }
 }

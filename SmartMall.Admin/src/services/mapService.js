@@ -30,3 +30,16 @@ export const deleteMapNode = (id) =>
 // Get all existing map edges
 export const getMapEdges = () =>
     api.get('/technical/map-management/edges');
+
+
+// Create a new map edge
+export const createMapEdge = (edgeData) =>
+    api.post('/technical/map-management/edges', edgeData);
+
+// Update an existing map edge
+export const updateMapEdge = (id, edgeData) =>
+    api.put(`/technical/map-management/edges/${id}`, edgeData);
+
+// Delete an existing map edge
+export const deleteMapEdge = (id) =>
+    api.delete(`/technical/map-management/edges/${id}`);

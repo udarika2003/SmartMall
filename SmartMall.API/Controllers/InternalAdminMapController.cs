@@ -249,5 +249,211 @@ namespace SmartMall.API.Controllers
             return Ok(edges);
         }
 
+
+        // POST: internal/admin/map/edges
+        // Creates a new connection between two map nodes.
+        [HttpPost("edges")]
+        public async Task<IActionResult> CreateMapEdge(
+            [FromBody] MapEdgeRequest request)
+        {
+            // Check whether both nodes are different.
+            if (request.StartNodeId == request.EndNodeId)
+            {
+                return BadRequest(new
+                {
+                    message = "Start node and end node cannot be the same."
+                });
+            }
+
+            // Validate the distance when provided.
+            if (request.Distance.HasValue &&
+                (!double.IsFinite(request.Distance.Value) ||
+                 request.Distance.Value <= 0))
+            {
+                return BadRequest(new
+                {
+                    message = "Distance must be a positive number."
+                });
+            }
+
+            // Check whether both selected nodes exist.
+            var nodeIds = await _context.MapNodes
+                .Where(node =>
+                    node.Id == request.StartNodeId ||
+                    node.Id == request.EndNodeId)
+                .Select(node => node.Id)
+                .ToListAsync();
+
+            if (!nodeIds.Contains(request.StartNodeId) ||
+                !nodeIds.Contains(request.EndNodeId))
+            {
+                return BadRequest(new
+                {
+                    message = "One or both selected map nodes do not exist."
+                });
+            }
+
+            // Prevent duplicate connections in either direction.
+            var duplicateExists = await _context.MapEdges
+                .AnyAsync(edge =>
+                    (edge.StartNodeId == request.StartNodeId &&
+                     edge.EndNodeId == request.EndNodeId) ||
+                    (edge.StartNodeId == request.EndNodeId &&
+                     edge.EndNodeId == request.StartNodeId));
+
+            if (duplicateExists)
+            {
+                return Conflict(new
+                {
+                    message = "This connection already exists."
+                });
+            }
+
+            // Create the new edge.
+            var newEdge = new MapEdge
+            {
+                StartNodeId = request.StartNodeId,
+                EndNodeId = request.EndNodeId,
+                Distance = request.Distance
+            };
+
+            _context.MapEdges.Add(newEdge);
+
+            // Save the new edge in the database.
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Map edge created successfully.",
+                newEdge.Id,
+                newEdge.StartNodeId,
+                newEdge.EndNodeId,
+                newEdge.Distance
+            });
+        }
+
+
+        // PUT: internal/admin/map/edges/{id}
+        // Updates an existing map edge.
+        [HttpPut("edges/{id}")]
+        public async Task<IActionResult> UpdateMapEdge(
+            int id,
+            [FromBody] MapEdgeRequest request)
+        {
+            if (request.StartNodeId == request.EndNodeId)
+            {
+                return BadRequest(new
+                {
+                    message = "Start node and end node cannot be the same."
+                });
+            }
+
+            if (request.Distance.HasValue &&
+                (!double.IsFinite(request.Distance.Value) ||
+                 request.Distance.Value <= 0))
+            {
+                return BadRequest(new
+                {
+                    message = "Distance must be a positive number."
+                });
+            }
+
+            // Find the existing edge.
+            var existingEdge = await _context.MapEdges
+                .FirstOrDefaultAsync(edge => edge.Id == id);
+
+            if (existingEdge == null)
+            {
+                return NotFound(new
+                {
+                    message = "Map edge not found."
+                });
+            }
+
+            // Check whether both selected nodes exist.
+            var nodeIds = await _context.MapNodes
+                .Where(node =>
+                    node.Id == request.StartNodeId ||
+                    node.Id == request.EndNodeId)
+                .Select(node => node.Id)
+                .ToListAsync();
+
+            if (!nodeIds.Contains(request.StartNodeId) ||
+                !nodeIds.Contains(request.EndNodeId))
+            {
+                return BadRequest(new
+                {
+                    message = "One or both selected map nodes do not exist."
+                });
+            }
+
+            // Check duplicate connections, excluding this edge.
+            var duplicateExists = await _context.MapEdges
+                .AnyAsync(edge =>
+                    edge.Id != id &&
+                    (
+                        (edge.StartNodeId == request.StartNodeId &&
+                         edge.EndNodeId == request.EndNodeId) ||
+                        (edge.StartNodeId == request.EndNodeId &&
+                         edge.EndNodeId == request.StartNodeId)
+                    ));
+
+            if (duplicateExists)
+            {
+                return Conflict(new
+                {
+                    message = "This connection already exists."
+                });
+            }
+
+            // Update the existing edge.
+            existingEdge.StartNodeId = request.StartNodeId;
+            existingEdge.EndNodeId = request.EndNodeId;
+            existingEdge.Distance = request.Distance;
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Map edge updated successfully.",
+                existingEdge.Id,
+                existingEdge.StartNodeId,
+                existingEdge.EndNodeId,
+                existingEdge.Distance
+            });
+        }
+
+
+        // DELETE: internal/admin/map/edges/{id}
+        // Deletes an existing map edge.
+        [HttpDelete("edges/{id}")]
+        public async Task<IActionResult> DeleteMapEdge(int id)
+        {
+            // Find the edge that needs to be deleted.
+            var existingEdge = await _context.MapEdges
+                .FirstOrDefaultAsync(edge => edge.Id == id);
+
+            if (existingEdge == null)
+            {
+                return NotFound(new
+                {
+                    message = "Map edge not found."
+                });
+            }
+
+            // Delete the selected edge.
+            _context.MapEdges.Remove(existingEdge);
+
+            await _context.SaveChangesAsync();
+
+            return Ok(new
+            {
+                message = "Map edge deleted successfully."
+            });
+        }
+
+
+
+
     }
 }
