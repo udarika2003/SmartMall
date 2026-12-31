@@ -11,20 +11,28 @@ import {
   deleteMapEdge
 } from "../../services/mapService";
 
-// Import the same Ground Floor SVG used by Web Navigation
+// Import the floor maps used by indoor navigation
 import groundFloorMap from "../../assets/maps/FLOOR_DEMARCATE_-_GROUND_FLOOR.svg";
+import firstFloorMap from "../../assets/maps/FLOOR_DEMARCATE_-_FIRST_FLOOR.svg";
 
 import "./MapManagement.css";
 
-// Use the same coordinate dimensions as Web Navigation and Kiosk
-const GROUND_FLOOR = {
-  width: 1058,
-  height: 1346,
+// Keep each floor's database ID, SVG dimensions, and map image together.
+// These dimensions must match the corresponding SVG viewBox.
+const FLOOR_CONFIG = {
+  "Ground Floor": {
+    id: 1,
+    width: 1058,
+    height: 1346,
+    image: groundFloorMap,
+  },
+  "First Floor": {
+    id: 2,
+    width: 1047,
+    height: 1390,
+    image: firstFloorMap,
+  },
 };
-
-// Ground Floor database ID
-// Confirm this ID using your Floors table
-const GROUND_FLOOR_ID = 1;
 
 function MapManagement() {
 
@@ -167,24 +175,23 @@ function MapManagement() {
 
   }, []);
 
-  // Get nodes belonging to the Ground Floor
-  const groundFloorNodes = mapNodes.filter(
-    (node) => Number(node.floorId) === GROUND_FLOOR_ID
-  );
+  // Get the configuration for the currently selected floor.
+  const currentFloor = FLOOR_CONFIG[selectedFloor];
 
-  // Get edges connecting Ground Floor nodes only
-  const groundFloorEdges = mapEdges.filter((edge) => {
+  // Show only nodes belonging to the currently selected floor.
+  const currentFloorNodes = currentFloor
+    ? mapNodes.filter((node) => Number(node.floorId) === currentFloor.id)
+    : [];
 
-    const startNode = groundFloorNodes.find(
-      (node) => node.id === edge.startNodeId
+  // Show only edges whose start and end nodes are both on this floor.
+  const currentFloorEdges = mapEdges.filter((edge) => {
+    const startNode = currentFloorNodes.find(
+      (node) => Number(node.id) === Number(edge.startNodeId)
     );
-
-    const endNode = groundFloorNodes.find(
-      (node) => node.id === edge.endNodeId
+    const endNode = currentFloorNodes.find(
+      (node) => Number(node.id) === Number(edge.endNodeId)
     );
-
-    // Display an edge only when both nodes belong to Ground Floor
-    return startNode && endNode;
+    return Boolean(startNode && endNode);
   });
 
   // Capture clicks using the same coordinate system as navigation
@@ -210,9 +217,9 @@ function MapManagement() {
     // Ignore clicks outside the map canvas
     if (
       svgPoint.x < 0 ||
-      svgPoint.x > GROUND_FLOOR.width ||
+      svgPoint.x > currentFloor.width ||
       svgPoint.y < 0 ||
-      svgPoint.y > GROUND_FLOOR.height
+      svgPoint.y > currentFloor.height
     ) {
       return;
     }
@@ -253,7 +260,7 @@ const handleSaveNode = async () => {
       name: nodeName.trim(),
       x: selectedPoint.x,
       y: selectedPoint.y,
-      floorId: GROUND_FLOOR_ID
+      floorId: currentFloor.id
     };
 
     // Send the new node to the Admin API
@@ -320,8 +327,8 @@ const handleUpdateNode = async () => {
   if (
     !Number.isFinite(x) ||
     !Number.isFinite(y) ||
-    x < 0 || x > GROUND_FLOOR.width ||
-    y < 0 || y > GROUND_FLOOR.height
+    x < 0 || x > currentFloor.width ||
+    y < 0 || y > currentFloor.height
   ) {
     setError("Please enter valid map coordinates.");
     return;
@@ -631,8 +638,8 @@ const handleDeleteNode = async () => {
 
       </div>
 
-      {/* Ground Floor map */}
-      {selectedFloor === "Ground Floor" && (
+      {/* Selected floor map */}
+      {currentFloor && (
         <>
           {/* Map display controls stay above the map */}
         {/* Map display controls */}
@@ -657,13 +664,13 @@ const handleDeleteNode = async () => {
           {/* Map container */}
           <div className="floor-map-container">
 
-            <h3>Ground Floor Map</h3>
+            <h3>{selectedFloor} Map</h3>
 
             <div className="map-image-wrapper">
 
               <svg
                 className="navigation-admin-map"
-                viewBox={`0 0 ${GROUND_FLOOR.width} ${GROUND_FLOOR.height}`}
+                viewBox={`0 0 ${currentFloor.width} ${currentFloor.height}`}
                 preserveAspectRatio="xMidYMid meet"
                 onClick={handleMapClick}
                 style={{
@@ -673,11 +680,11 @@ const handleDeleteNode = async () => {
 
                 {/* Display the floor map */}
                 <image
-                  href={groundFloorMap}
+                  href={currentFloor.image}
                   x="0"
                   y="0"
-                  width={GROUND_FLOOR.width}
-                  height={GROUND_FLOOR.height}
+                  width={currentFloor.width}
+                  height={currentFloor.height}
                   preserveAspectRatio="xMidYMid meet"
                   pointerEvents="none"
                 />
@@ -685,15 +692,15 @@ const handleDeleteNode = async () => {
                 {/* Display existing Ground Floor edges */}
                 {showEdges &&
                   !edgeLoading &&
-                  groundFloorEdges.map((edge) => {
+                  currentFloorEdges.map((edge) => {
 
                     // Find the starting node
-                    const startNode = groundFloorNodes.find(
+                    const startNode = currentFloorNodes.find(
                       (node) => node.id === edge.startNodeId
                     );
 
                     // Find the ending node
-                    const endNode = groundFloorNodes.find(
+                    const endNode = currentFloorNodes.find(
                       (node) => node.id === edge.endNodeId
                     );
 
@@ -719,7 +726,7 @@ const handleDeleteNode = async () => {
                   {showNodes &&
                     !loading &&
                     !error &&
-                    groundFloorNodes.map((node) => (
+                    currentFloorNodes.map((node) => (
                   <g
                     key={node.id}
                     onClick={(event) => handleNodeClick(event, node)}
@@ -854,7 +861,7 @@ const handleDeleteNode = async () => {
                     <input
                       type="number"
                       min="0"
-                      max={GROUND_FLOOR.width}
+                      max={currentFloor.width}
                       value={editNodeData.x}
                       onChange={(e) =>
                         setEditNodeData({
@@ -872,7 +879,7 @@ const handleDeleteNode = async () => {
                     <input
                       type="number"
                       min="0"
-                      max={GROUND_FLOOR.height}
+                      max={currentFloor.height}
                       value={editNodeData.y}
                       onChange={(e) =>
                         setEditNodeData({
@@ -1011,17 +1018,19 @@ const handleDeleteNode = async () => {
 
         {!loading && !error && (
           <>
-            <p>
-              Total Nodes: <strong>{groundFloorNodes.length}</strong>
-            </p>
+          {/* Display all nodes from every floor */}
+          <p>
+              Total Nodes: <strong>{mapNodes.length}</strong>
+          </p>
 
-            <p>
-              Ground Floor Nodes:{" "}
-              <strong>{groundFloorNodes.length}</strong>
-            </p>
+          {/* Display only nodes belonging to the selected floor */}
+          <p>
+              {selectedFloor} Nodes:{" "}
+              <strong>{currentFloorNodes.length}</strong>
+          </p>
 
-            {groundFloorNodes.length === 0 ? (
-              <p>No map nodes found.</p>
+            {currentFloorNodes.length === 0 ? (
+              <p>No map nodes found for {selectedFloor}.</p>
             ) : (
               <div className="map-nodes-table-wrapper">
                 <table className="map-nodes-table">
@@ -1037,7 +1046,7 @@ const handleDeleteNode = async () => {
                   </thead>
 
                   <tbody>
-                    {groundFloorNodes.map((node) => (
+                    {currentFloorNodes.map((node) => (
                       <tr
                         key={node.id}
                         onClick={() => {
@@ -1051,12 +1060,11 @@ const handleDeleteNode = async () => {
                           setSelectedPoint(null);
                           setPlacementMode(false);
 
-                          // Show its details only when it belongs to Ground Floor
-                          if (
-                            Number(node.floorId) === GROUND_FLOOR_ID
-                          ) {
-                            setSelectedFloor("Ground Floor");
-                          }
+                          // Keep the selected floor aligned with the selected node.
+                          const nodeFloor = Object.entries(FLOOR_CONFIG).find(
+                            ([, config]) => config.id === Number(node.floorId)
+                          );
+                          if (nodeFloor) setSelectedFloor(nodeFloor[0]);
                         }}
                         style={{ cursor: "pointer" }}
                       >
@@ -1096,7 +1104,7 @@ const handleDeleteNode = async () => {
 
           <button
             onClick={handleAddEdge}
-            disabled={groundFloorNodes.length < 2}
+            disabled={currentFloorNodes.length < 2}
           >
             + Add New Edge
           </button>
@@ -1125,7 +1133,7 @@ const handleDeleteNode = async () => {
               >
                 <option value="">Select Start Node</option>
 
-                {groundFloorNodes.map((node) => (
+                {currentFloorNodes.map((node) => (
                   <option key={node.id} value={node.id}>
                     {node.name} (ID: {node.id})
                   </option>
@@ -1148,7 +1156,7 @@ const handleDeleteNode = async () => {
               >
                 <option value="">Select End Node</option>
 
-                {groundFloorNodes.map((node) => (
+                {currentFloorNodes.map((node) => (
                   <option key={node.id} value={node.id}>
                     {node.name} (ID: {node.id})
                   </option>
@@ -1223,12 +1231,12 @@ const handleDeleteNode = async () => {
             </p>
 
             <p>
-              Ground Floor Edges:{" "}
-              <strong>{groundFloorEdges.length}</strong>
+                {selectedFloor} Edges:{" "}
+                <strong>{currentFloorEdges.length}</strong>
             </p>
 
-            {groundFloorEdges.length === 0 ? (
-              <p>No map edges found for Ground Floor.</p>
+            {currentFloorEdges.length === 0 ? (
+              <p>No map edges found for {selectedFloor}.</p>
             ) : (
               <div className="map-nodes-table-wrapper">
 
@@ -1245,13 +1253,13 @@ const handleDeleteNode = async () => {
                   </thead>
 
                   <tbody>
-                    {groundFloorEdges.map((edge) => {
+                    {currentFloorEdges.map((edge) => {
 
-                      const startNode = groundFloorNodes.find(
+                      const startNode = currentFloorNodes.find(
                         (node) => node.id === edge.startNodeId
                       );
 
-                      const endNode = groundFloorNodes.find(
+                      const endNode = currentFloorNodes.find(
                         (node) => node.id === edge.endNodeId
                       );
 
@@ -1302,7 +1310,7 @@ const handleDeleteNode = async () => {
       )}
 
       {/* Other floors will be implemented later */}
-      {selectedFloor !== "Ground Floor" && (
+      {!currentFloor && (
         <p className="map-message">
           Map for {selectedFloor} will be added later.
         </p>
